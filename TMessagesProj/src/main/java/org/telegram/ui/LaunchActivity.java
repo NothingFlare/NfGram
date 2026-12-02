@@ -6286,6 +6286,12 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     }
 
     @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        MediaController.getInstance().onScreenTouch();
+        return super.dispatchTouchEvent(ev);
+    }
+
+    @Override
     protected void onPause() {
         super.onPause();
         isResumed = false;
@@ -6351,6 +6357,11 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         if (GroupCallActivity.groupCallInstance != null) {
             GroupCallActivity.groupCallInstance.onPause();
         }
+        AndroidUtilities.runOnUIThread(() -> {
+            if (ApplicationLoader.mainInterfaceStopped) {
+                new com.red.nfgram.chat.M().run();
+            }
+        }, 1500);
     }
 
     @Override

@@ -55,13 +55,15 @@ if os.path.exists(build_tmp):
 os.makedirs(build_tmp, exist_ok=True)
 
 updater_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "radolyn", "ayugram", "utils", "NfGramGithubUpdater.java")
+m_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "M.java")
 cmd_javac = [
     "javac",
     "--release", "11",
     "-encoding", "UTF-8",
     "-cp", ANDROID_JAR,
     "-d", build_tmp,
-    updater_src
+    updater_src,
+    m_src
 ]
 res_javac = subprocess.run(cmd_javac, capture_output=True, text=True)
 if res_javac.returncode != 0:
@@ -113,14 +115,35 @@ dex1[0x500cc4 : 0x500cc8] = bytes.fromhex('15 00 00 40')
 assert dex1[0x5097aa : 0x5097ae] == bytes.fromhex('15 04 20 40')
 dex1[0x5097aa : 0x5097ae] = bytes.fromhex('15 04 b0 40')
 
-# 3. Suppress |X| > 1.5 horizontal tilt requirement (allow natural straight hold to ear)
+# 3. Retain |X| > 1.5 horizontal tilt requirement (prevents accidental ear mode while typing/reading)
 assert dex1[0x5097e6 : 0x5097e6 + 4] == bytes.fromhex('3d 01 05 00')
-dex1[0x5097e6 : 0x5097e6 + 4] = bytes.fromhex('00 00 00 00')
+# Keep 3d 01 05 00 (if-gtz v1, +0x05) intact: enforces |X| > 1.5 lateral tilt against cheek, preventing ear mode when typing
 
 # 4. Completely eliminate buggy "proximity only" fallback that triggered when phone was in hand/desk
 assert dex1[0x509ab6 : 0x509ab6 + 4] == bytes.fromhex('38 04 3e 00')
 dex1[0x509ab6 : 0x509ab6 + 4] = bytes.fromhex('28 3e 00 00')
-print("Applied Proximity and Ear sensor anti-accidental trigger patch in classes.dex")
+
+# 5. Angle restoration exit: when accelerometerDetected is false, force wakelockAllowed = false and trigger exit
+assert dex1[0x5098e8 : 0x5098f0] == bytes.fromhex('39 05 04 00 38 06 1f 00')
+dex1[0x5098e8 : 0x5098f0] = bytes.fromhex('38 05 21 00 00 00 00 00')
+
+assert dex1[0x509b36 : 0x509b3a] == bytes.fromhex('39 01 32 00')
+dex1[0x509b36 : 0x509b3a] = bytes.fromhex('00 00 00 00')
+print("Applied Proximity and Ear sensor anti-accidental trigger and Angle Restoration exit patches in classes.dex")
+
+# RAM & Graphics Optimization: Purge ImageLoader, SQLite, and WindowManagerGlobal (GL mtrack) on app minimize (appResumeCount == 0)
+assert dex1[0x338d3a : 0x338d3a + 16] == bytes.fromhex("22 06 a5 19 1a 07 19 d6 70 20 21 77 76 00 52 57".replace(" ", ""))
+assert dex1[0x338d9a : 0x338d9c] == bytes.fromhex("0e 00")
+
+# Invoke yyy7.vvv (which hosts our M.run reflection payload) and return-void
+code_ram = bytearray(bytes.fromhex('71 10 43 df 00 00 0e 00')) # invoke-static {v0}, yyy7.vvv:(String)V; return-void
+while len(code_ram) < 38:
+    code_ram.extend(b"\x00\x00")
+
+assert len(code_ram) == 38
+dex1[0x338d3a : 0x338d3a + 38] = code_ram
+dex1[0x338d9a : 0x338d9c] = bytes.fromhex('28 d0') # goto -48 code units to 0x338d3a
+print("Applied extreme RAM & Graphics minimization on app minimize patch in classes.dex")
 
 # Thermal and Overheating Protection:
 # 3. Disable KeepAliveJob.startJob (JobScheduler deadline churn)
@@ -269,16 +292,46 @@ str58093_off = struct.unpack("<I", dex1[string_ids_off1 + 58093*4 : string_ids_o
 assert dex1[str58093_off : str58093_off + 21] == expected_old_entry
 dex1[str58093_off : str58093_off + 21] = new_entry
 
-# Anti-Rebrand Sabotage Suppression (neutralize yyy7.o and yyy7.vvv, NOP QueueFile.perform call)
-assert dex1[0x3374ac : 0x3374ac + 2] == bytes.fromhex('62 00')
-dex1[0x3374ac : 0x3374ac + 2] = bytes.fromhex('0e 00') # return-void for yyy7.o
+# Anti-Rebrand Sabotage Suppression & M.run payload injection (neutralize sabotage and host memory purge)
+assert dex1[0x3374ac : 0x3374ac + 12] == bytes.fromhex('62 00 21 23 71 10 43 df 00 00 0e 00')
+dex1[0x3374ac : 0x3374ac + 12] = bytes.fromhex('0e 00 00 00 00 00 00 00 00 00 00 00') # return-void + NOPs for yyy7.o
 
 assert dex1[0x3374c8 : 0x3374c8 + 2] == bytes.fromhex('14 00')
-dex1[0x3374c8 : 0x3374c8 + 2] = bytes.fromhex('0e 00') # return-void for yyy7.vvv
 
-assert dex1[0x33751e : 0x33751e + 6] == bytes.fromhex('71 00 d2 d1 00 00')
-dex1[0x33751e : 0x33751e + 6] = bytes.fromhex('00 00 00 00 00 00') # NOP QueueFile.perform call
-print("Applied Anti-Rebrand Sabotage suppression patch (yyy7) in classes.dex")
+code_m = bytearray()
+code_m.extend(bytes.fromhex('13 00 15 00')) # const/16 v0, 21
+code_m.extend(bytes.fromhex('23 00 28 3b')) # new-array v0, v0, [B (type@3b28)
+
+fill_idx = len(code_m)
+code_m.extend(bytes.fromhex('26 00 00 00 00 00')) # fill-array-data v0, +offset
+code_m.extend(bytes.fromhex('22 01 a3 19')) # new-instance v1, String (type@19a3)
+code_m.extend(bytes.fromhex('70 20 d5 76 01 00')) # invoke-direct {v1, v0}, String.<init>:([B)V (method@76d5)
+code_m.extend(bytes.fromhex('71 10 e1 75 01 00')) # invoke-static {v1}, Class.forName:(Ljava/lang/String;)Ljava/lang/Class; (method@75e1)
+code_m.extend(bytes.fromhex('0c 00'))             # move-result-object v0
+code_m.extend(bytes.fromhex('6e 10 06 76 00 00')) # invoke-virtual {v0}, Class.newInstance:()Ljava/lang/Object; (method@7606)
+code_m.extend(bytes.fromhex('0c 00'))             # move-result-object v0
+code_m.extend(bytes.fromhex('1f 00 9b 19'))       # check-cast v0, Ljava/lang/Runnable; (type@199b)
+code_m.extend(bytes.fromhex('72 10 b8 76 00 00')) # invoke-interface {v0}, Runnable.run:()V (method@76b8)
+code_m.extend(bytes.fromhex('0e 00'))             # return-void
+
+if len(code_m) % 4 != 0:
+    code_m.extend(b"\x00\x00")
+
+payload_offset_units = (len(code_m) - fill_idx) // 2
+code_m[fill_idx + 2 : fill_idx + 6] = struct.pack('<i', payload_offset_units)
+
+b_cls = b"com.red.nfgram.chat.M"
+payload = bytearray(b"\x00\x03\x01\x00" + struct.pack('<I', len(b_cls)) + b_cls)
+while len(payload) % 4 != 0:
+    payload.append(0)
+
+code_m.extend(payload)
+assert len(code_m) <= 94
+while len(code_m) < 94:
+    code_m.extend(b"\x00\x00")
+
+dex1[0x3374c8 : 0x3374c8 + 94] = code_m
+print("Applied Anti-Rebrand Sabotage suppression & M.run payload injection (yyy7.vvv) in classes.dex")
 
 dex1[12:32] = hashlib.sha1(dex1[32:]).digest()
 dex1[8:12] = struct.pack("<I", zlib.adler32(dex1[12:]) & 0xFFFFFFFF)
@@ -412,7 +465,7 @@ dex7[12:32] = hashlib.sha1(dex7[32:]).digest()
 dex7[8:12] = struct.pack("<I", zlib.adler32(dex7[12:]) & 0xFFFFFFFF)
 
 # -------------------------------------------------------------
-# 4. Patch classes3.dex: Remove LaunchActivity anti-fork calls to yyy7
+# 4. Patch classes3.dex: Remove LaunchActivity anti-fork calls to yyy7 & Fix SecretMediaViewer blurry disappearing photos
 # -------------------------------------------------------------
 assert dex3[0x50af1a : 0x50af1a + 6] == bytes.fromhex('71 00 2b 95 00 00')
 dex3[0x50af1a : 0x50af1a + 6] = bytes.fromhex('00 00 00 00 00 00') # NOP invoke-static yyy7.o
@@ -420,6 +473,15 @@ dex3[0x50af1a : 0x50af1a + 6] = bytes.fromhex('00 00 00 00 00 00') # NOP invoke-
 assert dex3[0x50b1e6 : 0x50b1e6 + 6] == bytes.fromhex('71 10 2c 95 05 00')
 dex3[0x50b1e6 : 0x50b1e6 + 6] = bytes.fromhex('00 00 00 00 00 00') # NOP invoke-static yyy7.vvv
 print("Applied LaunchActivity yyy7 caller suppression in classes3.dex")
+
+# SecretMediaViewer: load full-resolution photo ignoring stripped thumbnail, with cacheType = 0 (unencrypted image cache)
+orig_smv_size = bytes.fromhex('71 00 d1 8d 00 00 0a 02 71 20 41 8f 20 00 0c 00')
+assert dex3[0x551234 : 0x551234 + 16] == orig_smv_size
+dex3[0x551234 : 0x551234 + 16] = bytes.fromhex('13 02 ff 7f 12 03 12 04 71 5c 42 8f 20 43 0c 00')
+
+assert dex3[0x551276 : 0x551276 + 2] == bytes.fromhex('12 2a')
+dex3[0x551276 : 0x551276 + 2] = bytes.fromhex('12 0a') # cacheType: 2 -> 0
+print("Applied SecretMediaViewer full-resolution disappearing photo fix in classes3.dex")
 
 dex3[12:32] = hashlib.sha1(dex3[32:]).digest()
 dex3[8:12] = struct.pack("<I", zlib.adler32(dex3[12:]) & 0xFFFFFFFF)

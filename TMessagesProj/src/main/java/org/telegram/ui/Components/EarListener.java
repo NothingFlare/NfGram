@@ -240,7 +240,7 @@ public class EarListener implements SensorEventListener {
                 }
             }
             previousAccValue = val;
-            accelerometerVertical = gravityFast[1] > 5.5f && Math.abs(gravityFast[2]) < 4.0f;
+            accelerometerVertical = gravityFast[1] > 5.0f && Math.abs(gravityFast[2]) < 4.0f && Math.abs(gravityFast[0]) > 1.5f;
         }
         if (raisedToBack == minCount || accelerometerVertical) {
             lastAccelerometerDetected = System.currentTimeMillis();
@@ -275,7 +275,7 @@ public class EarListener implements SensorEventListener {
                 raised = true;
                 updateRaised();
             }
-        } else if (!proximityTouched) {
+        } else if (!proximityTouched || !accelerometerDetected) {
             if (raised) {
                 raised = false;
                 updateRaised();

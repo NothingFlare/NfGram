@@ -1719,6 +1719,12 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         return value < 2.0f && value != proximitySensor.getMaximumRange();
     }
 
+    private long lastScreenTouchTime;
+
+    public void onScreenTouch() {
+        lastScreenTouchTime = System.currentTimeMillis();
+    }
+
     public boolean isRecordingOrListeningByProximity() {
         return proximityTouched && (isRecordingAudio() || playingMessageObject != null && (playingMessageObject.isVoice() || playingMessageObject.isRoundVideo()));
     }
@@ -1899,7 +1905,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 }*/
             }
             previousAccValue = val;
-            accelerometerVertical = gravityFast[1] > 5.5f && Math.abs(gravityFast[2]) < 4.0f;
+            accelerometerVertical = gravityFast[1] > 5.0f && Math.abs(gravityFast[2]) < 4.0f && Math.abs(gravityFast[0]) > 1.5f;
             /*if (BuildVars.LOGS_ENABLED && BuildVars.DEBUG_PRIVATE_VERSION) {
                 FileLog.d(accelerometerVertical + "    val = " + val + " acc (" + linearAcceleration[0] + ", " + linearAcceleration[1] + ", " + linearAcceleration[2] + ") grav (" + gravityFast[0] + ", " + gravityFast[1] + ", " + gravityFast[2] + ")");
             }*/
@@ -1907,15 +1913,13 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         if (raisedToBack == minCount || accelerometerVertical) {
             lastAccelerometerDetected = System.currentTimeMillis();
         }
-        final boolean allowRecording = !manualRecording && playingMessageObject == null && SharedConfig.enabledRaiseTo(true) && ApplicationLoader.isScreenOn && !inputFieldHasText && allowStartRecord && raiseChat != null && !callInProgress;
-        final boolean allowListening = SharedConfig.enabledRaiseTo(false) && playingMessageObject != null && (playingMessageObject.isVoice() || playingMessageObject.isRoundVideo());
+        final boolean keyboardOrTyping = (raiseChat != null && raiseChat.isKeyboardVisible()) || inputFieldHasText || (System.currentTimeMillis() - lastScreenTouchTime < 1500);
+        final boolean allowRecording = !manualRecording && playingMessageObject == null && SharedConfig.enabledRaiseTo(true) && ApplicationLoader.isScreenOn && !inputFieldHasText && !keyboardOrTyping && allowStartRecord && raiseChat != null && !callInProgress;
+        final boolean allowListening = SharedConfig.enabledRaiseTo(false) && playingMessageObject != null && (playingMessageObject.isVoice() || playingMessageObject.isRoundVideo()) && !keyboardOrTyping;
         final boolean proximityDetected = proximityTouched;
-        final boolean accelerometerDetected = raisedToBack == minCount || accelerometerVertical || System.currentTimeMillis() - lastAccelerometerDetected < 60;
+        final boolean accelerometerDetected = raisedToBack == minCount || accelerometerVertical || System.currentTimeMillis() - lastAccelerometerDetected < 150;
         final boolean alreadyPlaying = useFrontSpeaker || raiseToEarRecord;
-        final boolean wakelockAllowed = (
-            accelerometerDetected ||
-            alreadyPlaying
-        ) && !forbidRaiseToListen() && !VoIPService.isAnyKindOfCallActive() && (allowRecording || allowListening) && !PhotoViewer.getInstance().isVisible();
+        final boolean wakelockAllowed = accelerometerDetected && !forbidRaiseToListen() && !VoIPService.isAnyKindOfCallActive() && (allowRecording || allowListening) && !PhotoViewer.getInstance().isVisible();
         if (proximityWakeLock != null) {
             final boolean held = proximityWakeLock.isHeld();
             if (held && !wakelockAllowed) {
@@ -1981,7 +1985,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 //                    ignoreOnPause = true;
                 }
             }
-        } else if (!proximityTouched && !manualRecording) {
+        } else if ((!proximityTouched || !accelerometerDetected) && !manualRecording) {
             if (raiseToEarRecord) {
                 if (BuildVars.LOGS_ENABLED) {
                     FileLog.d("stop record");
@@ -1994,10 +1998,10 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 //                }
             } else if (useFrontSpeaker) {
                 if (BuildVars.LOGS_ENABLED) {
-                    FileLog.d("stop listen");
+                    FileLog.d("stop listen (angle restored or proximity released)");
                 }
                 useFrontSpeaker = false;
-                startAudioAgain(true);
+                startAudioAgain(!proximityTouched);
                 ignoreOnPause = false;
 //                if (!ignoreAccelerometerGestures() && proximityHasDifferentValues && proximityWakeLock != null && proximityWakeLock.isHeld()) {
 //                    proximityWakeLock.release();

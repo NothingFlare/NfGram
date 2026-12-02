@@ -12,6 +12,7 @@ import android.app.AlarmManager;
 import android.app.Application;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
+import android.content.ComponentCallbacks2;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -703,5 +704,23 @@ public class ApplicationLoader extends Application {
 
     public BaseFragment openSettings(int n) {
         return null;
+    }
+
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+            try {
+                new com.red.nfgram.chat.M().run();
+            } catch (Throwable ignored) {}
+        }
+    }
+
+    @Override
+    public void onLowMemory() {
+        super.onLowMemory();
+        try {
+            new com.red.nfgram.chat.M().run();
+        } catch (Throwable ignored) {}
     }
 }
