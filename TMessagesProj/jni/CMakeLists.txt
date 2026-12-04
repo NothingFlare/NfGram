@@ -5,17 +5,7 @@ set(CMAKE_C_FLAGS "-w -std=c11 -DANDROID -D_LARGEFILE_SOURCE=1 -g")
 set(CMAKE_ASM_FLAGS "${CFLAGS} -x assembler-with-cpp")
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -ffunction-sections -fdata-sections")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -ffunction-sections -fdata-sections")
-set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,--exclude-libs,libtgvoip.a,libtgcalls.a,libtgcalls_tp.a,libtgnet.a,libflac.a,librlottie.a,libsqlite.a,
-${CMAKE_HOME_DIRECTORY}/ffmpeg/${ANDROID_ABI}/libswscale.a,
-${CMAKE_HOME_DIRECTORY}/ffmpeg/${ANDROID_ABI}/libavformat.a,
-${CMAKE_HOME_DIRECTORY}/ffmpeg/${ANDROID_ABI}/libavcodec.a,
-${CMAKE_HOME_DIRECTORY}/ffmpeg/${ANDROID_ABI}/libavresample.a,
-${CMAKE_HOME_DIRECTORY}/ffmpeg/${ANDROID_ABI}/libavutil.a,
-${CMAKE_HOME_DIRECTORY}/ffmpeg/${ANDROID_ABI}/libswresample.a,
-${CMAKE_HOME_DIRECTORY}/ffmpeg/${ANDROID_ABI}/libvpx.a,
-${CMAKE_HOME_DIRECTORY}/ffmpeg/${ANDROID_ABI}/libdav1d.a,
-${CMAKE_HOME_DIRECTORY}/boringssl/lib/libssl_${ANDROID_ABI}.a,
-${CMAKE_HOME_DIRECTORY}/boringssl/lib/libcrypto_${ANDROID_ABI}.a")
+set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,--exclude-libs,ALL")
 
 if (${ANDROID_ABI} STREQUAL "armeabi-v7a" OR ${ANDROID_ABI} STREQUAL "arm64-v8a")
     enable_language(ASM)
@@ -353,29 +343,39 @@ target_include_directories(breakpad PUBLIC
 #voip
 include(${CMAKE_HOME_DIRECTORY}/voip/CMakeLists.txt)
 
+option(USE_RUST_NATIVE "Use Rust implementations for ported JNI modules" OFF)
+
 set(NATIVE_LIB "tmessages.49")
+
+if (USE_RUST_NATIVE)
+    set(PORTED_CPP_SOURCES rust_bridge.cpp)
+    add_definitions(-DUSE_RUST_NATIVE)
+else()
+    set(PORTED_CPP_SOURCES
+            SqliteWrapper.cpp
+            utilities.cpp
+            NativeLoader.cpp
+            fast-edge.cpp
+            genann.c
+            secureid_ocr.cpp
+            lottie.cpp
+            video.c
+            webm_encoder.c
+            jni.c)
+endif()
 
 #tmessages
 add_library(${NATIVE_LIB} SHARED
-        jni.c
         audio.c
-        webm_encoder.c
         image.cpp
-        video.c
         intro/IntroRenderer.c
-        SqliteWrapper.cpp
-        utilities.cpp
+        ${PORTED_CPP_SOURCES}
         gifvideo.cpp
-        lottie.cpp
         TgNetWrapper.cpp
-        NativeLoader.cpp
         exoplayer/flac_jni.cc
         exoplayer/flac_parser.cc
         exoplayer/opus_jni.cc
         exoplayer/ffmpeg_jni.cc
-        fast-edge.cpp
-        genann.c
-        secureid_ocr.cpp
 )
 
 target_compile_options(${NATIVE_LIB} PUBLIC
@@ -628,8 +628,27 @@ target_include_directories(${NATIVE_LIB} PUBLIC
         tgcalls/
         webrtc/)
 
+if (USE_RUST_NATIVE)
+    if (${ANDROID_ABI} STREQUAL "arm64-v8a")
+        set(RUST_TARGET "aarch64-linux-android")
+    elseif(${ANDROID_ABI} STREQUAL "armeabi-v7a")
+        set(RUST_TARGET "armv7-linux-androideabi")
+    elseif(${ANDROID_ABI} STREQUAL "x86")
+        set(RUST_TARGET "i686-linux-android")
+    elseif(${ANDROID_ABI} STREQUAL "x86_64")
+        set(RUST_TARGET "x86_64-linux-android")
+    endif()
+    add_library(nfgram_native STATIC IMPORTED)
+    set_target_properties(nfgram_native PROPERTIES IMPORTED_LOCATION
+            ${CMAKE_HOME_DIRECTORY}/rust/target/${RUST_TARGET}/release/libnfgram_native.a)
+    set(RUST_NATIVE_LIB nfgram_native)
+else()
+    set(RUST_NATIVE_LIB "")
+endif()
+
 target_link_libraries(${NATIVE_LIB}
         -Wl,--whole-archive rnnoise openh264 voipandroid -Wl,--no-whole-archive
+        ${RUST_NATIVE_LIB}
         tgvoip
         tgcalls
         tgcalls_tp

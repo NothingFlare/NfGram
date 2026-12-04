@@ -212,10 +212,13 @@ while len(code_lp) < 654:
 dex1[base_lp : base_lp + 654] = code_lp
 print("Applied Battery patch 5: robust, crash-proof LiteMode.loadPreference")
 
-# Thermal & Charging Protection Patch A: Disable 60-second AlarmManager wake loop in ApplicationLoader.startPushService
+# Notification Delivery Fix: Keep ApplicationLoader.startPushService active so background push sync doesn't stall until app wakeup
 assert dex1[0x291e12 : 0x291e16] == bytes.fromhex("38 00 2f 00")
-dex1[0x291e12 : 0x291e16] = bytes.fromhex("28 2f 00 00") # goto +0x2f; nop
-print("Applied Thermal & Charging Patch A: startPushService repeating alarm wakeup loop suppressed")
+
+# Notification Batch Fix: Remove 7-dialog cap in NotificationsController.showExtraNotifications (34 20 17 00 -> 28 17 00 00)
+assert dex1[0x320e3c : 0x320e42] == bytes.fromhex("12 72 34 20 17 00")
+dex1[0x320e3e : 0x320e42] = bytes.fromhex("28 17 00 00") # goto +0x17; nop
+print("Applied Notification Delivery & Batch Fix (startPushService enabled, showExtraNotifications 7-dialog cap removed)")
 
 # Thermal & Charging Protection Patch B: LiteMode.onFlagsUpdate returns immediately (prevents CalledFromWrongThreadException on background battery transitions)
 assert dex1[0x2c6728 : 0x2c672a] == bytes.fromhex("7c 00")
@@ -511,6 +514,13 @@ assert dex6[0x203670 : 0x203670 + 2] == bytes.fromhex('71 00')
 dex6[0x203670 : 0x203670 + 2] = bytes.fromhex('0e 00') # QueueFile.resolve2 -> return-void
 print("Applied CleanUpTask & QueueFile fake OutOfMemoryError bomb suppression in classes6.dex")
 
+# Media Upload Speed Optimization: bump minUploadChunkSize (128->256 KB) & maxUploadingKBytes (2048->4096 KB)
+assert dex6[0x1d550c : 0x1d5510] == bytes.fromhex('16 0d 80 00')
+dex6[0x1d550c : 0x1d5510] = bytes.fromhex('16 0d 00 01') # minUploadChunkSize = 256 KB
+assert dex6[0x1d5560 : 0x1d5564] == bytes.fromhex('13 00 00 08')
+dex6[0x1d5560 : 0x1d5564] = bytes.fromhex('13 00 00 10') # maxUploadingKBytes = 4096 KB
+print("Applied FileUploadOperation media upload speed patch (256 KB min chunk, 4096 KB window) in classes6.dex")
+
 dex6[12:32] = hashlib.sha1(dex6[32:]).digest()
 dex6[8:12] = struct.pack("<I", zlib.adler32(dex6[12:]) & 0xFFFFFFFF)
 
@@ -796,6 +806,18 @@ with zipfile.ZipFile(VANILLA_APK, "r") as zin, \
     z_uni.writestr("classes9.dex", dex9, compress_type=zipfile.ZIP_DEFLATED)
     z_arm.writestr("classes9.dex", dex9, compress_type=zipfile.ZIP_DEFLATED)
     print("Injected classes9.dex (NfGramGithubUpdater) into APK roots")
+
+    # Inject libnfgram_rust.so (arm64-v8a) if built
+    rust_so_path = os.path.join(
+        BASE_DIR, "TMessagesProj", "jni", "rust_so", "target",
+        "aarch64-linux-android", "release", "libnfgram_rust.so"
+    )
+    if os.path.exists(rust_so_path):
+        with open(rust_so_path, "rb") as f_so:
+            rust_so_bytes = f_so.read()
+        z_uni.writestr("lib/arm64-v8a/libnfgram_rust.so", rust_so_bytes, compress_type=zipfile.ZIP_STORED)
+        z_arm.writestr("lib/arm64-v8a/libnfgram_rust.so", rust_so_bytes, compress_type=zipfile.ZIP_STORED)
+        print(f"Injected lib/arm64-v8a/libnfgram_rust.so ({len(rust_so_bytes)} bytes) into APKs")
 
 print(f"Created unaligned universal: {os.path.getsize(unaligned_universal) / 1024 / 1024:.1f} MB")
 print(f"Created unaligned arm64: {os.path.getsize(unaligned_arm64) / 1024 / 1024:.1f} MB")

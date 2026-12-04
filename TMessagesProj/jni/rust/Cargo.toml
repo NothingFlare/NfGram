@@ -1,0 +1,18 @@
+[package]
+name = "nfgram_native"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+description = "Incremental Rust rewrite of NfGram Android C/C++ JNI native layer"
+
+[lib]
+name = "nfgram_native"
+crate-type = ["staticlib", "rlib"]
+
+[features]
+standalone_so = []
+
+[profile.release]
+opt-level = "z"
+lto = true
+panic = "abort"

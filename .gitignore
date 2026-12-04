@@ -84,3 +84,5 @@ Desktop.ini
 build_tmp/
 Tools/build_tmp/
 *.apk
+TMessagesProj/jni/rust/target/
+TMessagesProj/jni/rust_so/target/

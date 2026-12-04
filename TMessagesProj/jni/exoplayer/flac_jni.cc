@@ -29,6 +29,10 @@
 #define ALOGV(...) \
   ((void)__android_log_print(ANDROID_LOG_VERBOSE, LOG_TAG, __VA_ARGS__))
 
+#ifdef USE_RUST_NATIVE
+#define DECODER_FUNC(RETURN_TYPE, NAME, ...) \
+  extern "C" RETURN_TYPE nfgram_exo_flac_##NAME(JNIEnv *env, jobject thiz, ##__VA_ARGS__)
+#else
 #define DECODER_FUNC(RETURN_TYPE, NAME, ...)                             \
   extern "C" {                                                           \
   JNIEXPORT RETURN_TYPE                                                  \
@@ -38,6 +42,7 @@
   JNIEXPORT RETURN_TYPE                                                  \
       Java_com_google_android_exoplayer2_ext_flac_FlacDecoderJni_##NAME( \
           JNIEnv *env, jobject thiz, ##__VA_ARGS__)
+#endif
 
 class JavaDataSource : public DataSource {
 public:

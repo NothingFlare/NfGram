@@ -39,7 +39,7 @@ jmethodID jclass_ConnectionsManager_getInitFlags;
 jmethodID jclass_ConnectionsManager_onPremiumFloodWait;
 jmethodID jclass_ConnectionsManager_onIntegrityCheckClassic;
 
-bool check_utf8(const char *data, size_t len);
+extern "C" bool check_utf8(const char *data, size_t len);
 
 jlong getFreeBuffer(JNIEnv *env, jclass c, jint length) {
     return (jlong) (intptr_t) BuffersStorage::getInstance().getFreeBuffer((uint32_t) length);
@@ -536,7 +536,11 @@ inline int registerNativeMethods(JNIEnv *env, const char *className, JNINativeMe
     return JNI_TRUE;
 }
 
+#ifdef USE_RUST_NATIVE
+extern "C" int nfgram_tgnet_register_native_functions(JavaVM *vm, JNIEnv *env) {
+#else
 extern "C" int registerNativeTgNetFunctions(JavaVM *vm, JNIEnv *env) {
+#endif
     java = vm;
     
     if (!registerNativeMethods(env, NativeByteBufferClassPathName, NativeByteBufferMethods, sizeof(NativeByteBufferMethods) / sizeof(NativeByteBufferMethods[0]))) {
@@ -649,6 +653,7 @@ extern "C" int registerNativeTgNetFunctions(JavaVM *vm, JNIEnv *env) {
 // file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
 //
 
+#ifndef USE_RUST_NATIVE
 bool check_utf8(const char *data, size_t len) {
     const char *data_end = data + len;
     do {
@@ -694,3 +699,4 @@ if (!(condition)) {       \
 #undef ENSURE
     } while (1);
 }
+#endif

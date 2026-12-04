@@ -1691,7 +1691,11 @@ void draw_safe(int32_t type, float alpha, float screw_alpha) {
     draw_textured_shape(&private_screw, private_matrix, NORMAL_ONE);
 }
 
+#ifdef USE_RUST_NATIVE
+void nfgram_intro_set_background_color(JNIEnv *env, jclass class, jfloat r, jfloat g, jfloat b, jfloat a) {
+#else
 JNIEXPORT void Java_org_telegram_messenger_Intro_setBackgroundColor(JNIEnv *env, jclass class, jfloat r, jfloat g, jfloat b, jfloat a) {
+#endif
     background_color[0] = r;
     background_color[1] = g;
     background_color[2] = b;
@@ -1707,7 +1711,11 @@ JNIEXPORT void Java_org_telegram_messenger_Intro_setBackgroundColor(JNIEnv *env,
     telegram_mask = create_textured_rectangle(CSizeMake(200, 150), telegram_mask_texture);
 }
 
+#ifdef USE_RUST_NATIVE
+void nfgram_intro_on_draw_frame(JNIEnv *env, jclass class, jint deltaMs) {
+#else
 JNIEXPORT void Java_org_telegram_messenger_Intro_onDrawFrame(JNIEnv *env, jclass class, jint deltaMs) {
+#endif
     if (surfaceCreated == 0) {
         glClearColor(background_color[0], background_color[1], background_color[2], background_color[3]);
         glClear(GL_COLOR_BUFFER_BIT);
@@ -2601,11 +2609,19 @@ JNIEXPORT void Java_org_telegram_messenger_Intro_onDrawFrame(JNIEnv *env, jclass
     prev_page = current_page;
 }
 
+#ifdef USE_RUST_NATIVE
+void nfgram_intro_set_scroll_offset(JNIEnv *env, jclass class, float a_offset) {
+#else
 JNIEXPORT void Java_org_telegram_messenger_Intro_setScrollOffset(JNIEnv *env, jclass class, float a_offset) {
+#endif
     scroll_offset = a_offset;
 }
 
+#ifdef USE_RUST_NATIVE
+void nfgram_intro_set_page(JNIEnv *env, jclass class, int32_t page) {
+#else
 JNIEXPORT void Java_org_telegram_messenger_Intro_setPage(JNIEnv *env, jclass class, int32_t page) {
+#endif
     if (current_page == page) {
         return;
     } else {
@@ -2617,11 +2633,19 @@ JNIEXPORT void Java_org_telegram_messenger_Intro_setPage(JNIEnv *env, jclass cla
     }
 }
 
+#ifdef USE_RUST_NATIVE
+void nfgram_intro_set_date(JNIEnv *env, jclass class, float a) {
+#else
 JNIEXPORT void Java_org_telegram_messenger_Intro_setDate(JNIEnv *env, jclass class, float a) {
+#endif
     date = a;
 }
 
+#ifdef USE_RUST_NATIVE
+void nfgram_intro_set_ic_textures(JNIEnv *env, jclass class, GLuint a_ic_bubble_dot, GLuint a_ic_bubble, GLuint a_ic_cam_lens, GLuint a_ic_cam, GLuint a_ic_pencil, GLuint a_ic_pin, GLuint a_ic_smile_eye, GLuint a_ic_smile, GLuint a_ic_videocam) {
+#else
 JNIEXPORT void Java_org_telegram_messenger_Intro_setIcTextures(JNIEnv *env, jclass class, GLuint a_ic_bubble_dot, GLuint a_ic_bubble, GLuint a_ic_cam_lens, GLuint a_ic_cam, GLuint a_ic_pencil, GLuint a_ic_pin, GLuint a_ic_smile_eye, GLuint a_ic_smile, GLuint a_ic_videocam) {
+#endif
     ic_bubble_dot_texture = a_ic_bubble_dot;
     ic_bubble_texture = a_ic_bubble;
     ic_cam_lens_texture = a_ic_cam_lens;
@@ -2633,37 +2657,61 @@ JNIEXPORT void Java_org_telegram_messenger_Intro_setIcTextures(JNIEnv *env, jcla
     ic_videocam_texture = a_ic_videocam;
 }
 
+#ifdef USE_RUST_NATIVE
+void nfgram_intro_set_telegram_textures(JNIEnv *env, jclass class, GLuint a_telegram_sphere, GLuint a_telegram_plane, GLuint a_telegram_mask) {
+#else
 JNIEXPORT void Java_org_telegram_messenger_Intro_setTelegramTextures(JNIEnv *env, jclass class, GLuint a_telegram_sphere, GLuint a_telegram_plane, GLuint a_telegram_mask) {
+#endif
     telegram_sphere_texture = a_telegram_sphere;
     telegram_plane_texture = a_telegram_plane;
     telegram_mask_texture = a_telegram_mask;
 }
 
+#ifdef USE_RUST_NATIVE
+void nfgram_intro_set_fast_textures(JNIEnv *env, jclass class, GLuint a_fast_body, GLuint a_fast_spiral, GLuint a_fast_arrow, GLuint a_fast_arrow_shadow) {
+#else
 JNIEXPORT void Java_org_telegram_messenger_Intro_setFastTextures(JNIEnv *env, jclass class, GLuint a_fast_body, GLuint a_fast_spiral, GLuint a_fast_arrow, GLuint a_fast_arrow_shadow) {
+#endif
     fast_spiral_texture = a_fast_spiral;
     fast_body_texture = a_fast_body;
     fast_arrow_shadow_texture = a_fast_arrow_shadow;
     fast_arrow_texture = a_fast_arrow;
 }
 
+#ifdef USE_RUST_NATIVE
+void nfgram_intro_set_free_textures(JNIEnv *env, jclass class, GLuint a_knot_up, GLuint a_knot_down) {
+#else
 JNIEXPORT void Java_org_telegram_messenger_Intro_setFreeTextures(JNIEnv *env, jclass class, GLuint a_knot_up, GLuint a_knot_down) {
+#endif
     free_knot_up_texture = a_knot_up;
     free_knot_down_texture = a_knot_down;
 }
 
+#ifdef USE_RUST_NATIVE
+void nfgram_intro_set_powerful_textures(JNIEnv *env, jclass class, GLuint a_powerful_mask, GLuint a_powerful_star, GLuint a_powerful_infinity, GLuint a_powerful_infinity_white) {
+#else
 JNIEXPORT void Java_org_telegram_messenger_Intro_setPowerfulTextures(JNIEnv *env, jclass class, GLuint a_powerful_mask, GLuint a_powerful_star, GLuint a_powerful_infinity, GLuint a_powerful_infinity_white) {
+#endif
     powerful_mask_texture = a_powerful_mask;
     powerful_star_texture = a_powerful_star;
     powerful_infinity_texture = a_powerful_infinity;
     powerful_infinity_white_texture = a_powerful_infinity_white;
 }
 
+#ifdef USE_RUST_NATIVE
+void nfgram_intro_set_private_textures(JNIEnv *env, jclass class, GLuint a_private_door, GLuint a_private_screw) {
+#else
 JNIEXPORT void Java_org_telegram_messenger_Intro_setPrivateTextures(JNIEnv *env, jclass class, GLuint a_private_door, GLuint a_private_screw) {
+#endif
     private_door_texture = a_private_door;
     private_screw_texture = a_private_screw;
 }
 
+#ifdef USE_RUST_NATIVE
+void nfgram_intro_on_surface_created(JNIEnv *env, jclass class) {
+#else
 JNIEXPORT void Java_org_telegram_messenger_Intro_onSurfaceCreated(JNIEnv *env, jclass class) {
+#endif
 
     ms0 = 0;
     date = 1;
@@ -2836,7 +2884,11 @@ JNIEXPORT void Java_org_telegram_messenger_Intro_onSurfaceCreated(JNIEnv *env, j
     surfaceCreated = 1;
 }
 
+#ifdef USE_RUST_NATIVE
+void nfgram_intro_on_surface_changed(JNIEnv *env, jclass class, int32_t a_width_px, int32_t a_height_px, float a_scale_factor, int32_t a1) {
+#else
 JNIEXPORT void Java_org_telegram_messenger_Intro_onSurfaceChanged(JNIEnv *env, jclass class, int32_t a_width_px, int32_t a_height_px, float a_scale_factor, int32_t a1) {
+#endif
     glViewport(0, 0, a_width_px, a_height_px);
     width = (int32_t) (a_width_px / a_scale_factor);
     height = (int32_t) (a_height_px / a_scale_factor);

@@ -1,0 +1,6 @@
+[target.aarch64-linux-android]
+linker = "C:\\Users\\styuk\\AppData\\Local\\Android\\Sdk\\ndk\\26.3.11579264\\toolchains\\llvm\\prebuilt\\windows-x86_64\\bin\\clang.exe"
+rustflags = [
+    "-C", "link-arg=--target=aarch64-linux-android24",
+    "-C", "link-arg=--sysroot=C:/Users/styuk/AppData/Local/Android/Sdk/ndk/26.3.11579264/toolchains/llvm/prebuilt/windows-x86_64/sysroot",
+]

@@ -36,6 +36,12 @@ extern "C" {
 #define LOGE(...) \
   ((void)__android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__))
 
+#ifdef USE_RUST_NATIVE
+#define LIBRARY_FUNC(RETURN_TYPE, NAME, ...) \
+  extern "C" RETURN_TYPE nfgram_exo_ffmpeg_lib_##NAME(JNIEnv *env, jobject thiz, ##__VA_ARGS__)
+#define AUDIO_DECODER_FUNC(RETURN_TYPE, NAME, ...) \
+  extern "C" RETURN_TYPE nfgram_exo_ffmpeg_dec_##NAME(JNIEnv *env, jobject thiz, ##__VA_ARGS__)
+#else
 #define LIBRARY_FUNC(RETURN_TYPE, NAME, ...)                              \
   extern "C" {                                                            \
   JNIEXPORT RETURN_TYPE                                                   \
@@ -55,6 +61,7 @@ extern "C" {
   JNIEXPORT RETURN_TYPE                                                        \
       Java_com_google_android_exoplayer2_ext_ffmpeg_FfmpegAudioDecoder_##NAME( \
           JNIEnv *env, jobject thiz, ##__VA_ARGS__)
+#endif
 
 #define ERROR_STRING_BUFFER_LENGTH 256
 

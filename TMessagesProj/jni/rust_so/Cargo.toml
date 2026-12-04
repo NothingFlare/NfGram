@@ -1,0 +1,20 @@
+[package]
+name = "nfgram_rust"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+description = "Standalone Android cdylib (libnfgram_rust.so) for NfGram 13.1.1"
+
+[lib]
+name = "nfgram_rust"
+crate-type = ["cdylib"]
+
+[features]
+default = ["standalone_so"]
+standalone_so = []
+
+[profile.release]
+opt-level = 3
+lto = true
+panic = "abort"
+strip = true

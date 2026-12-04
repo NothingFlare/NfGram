@@ -24,7 +24,11 @@ jfieldID jclass_Options_inJustDecodeBounds;
 jfieldID jclass_Options_outHeight;
 jfieldID jclass_Options_outWidth;
 
+#ifdef USE_RUST_NATIVE
+jint nfgram_image_on_jni_load(JavaVM *vm, JNIEnv *env) {
+#else
 jint imageOnJNILoad(JavaVM *vm, JNIEnv *env) {
+#endif
     DEBUG_REF("image.cpp nullpointerexception class");
     jclass_NullPointerException = (jclass) env->NewGlobalRef(env->FindClass("java/lang/NullPointerException"));
     if (jclass_NullPointerException == 0) {
@@ -445,6 +449,7 @@ static void fastBlur565(int32_t w, int32_t h, int32_t stride, uint8_t *pix, int3
     delete[] rgb;
 }
 
+#ifndef USE_RUST_NATIVE
 JNIEXPORT int Java_org_telegram_messenger_Utilities_needInvert(JNIEnv *env, jclass clazz, jobject bitmap, jint unpin, jint width, jint height, jint stride) {
     if (!bitmap) {
         return 0;
@@ -510,8 +515,13 @@ JNIEXPORT int Java_org_telegram_messenger_Utilities_needInvert(JNIEnv *env, jcla
     }
     return hasAlpha && matching / total > 0.85;
 }
+#endif
 
+#ifdef USE_RUST_NATIVE
+void nfgram_image_blur_bitmap(JNIEnv *env, jclass clazz, jobject bitmap, jint radius, jint unpin, jint width, jint height, jint stride) {
+#else
 JNIEXPORT void Java_org_telegram_messenger_Utilities_blurBitmap(JNIEnv *env, jclass clazz, jobject bitmap, jint radius, jint unpin, jint width, jint height, jint stride) {
+#endif
     if (!bitmap) {
         return;
     }
@@ -545,7 +555,11 @@ JNIEXPORT void Java_org_telegram_messenger_Utilities_blurBitmap(JNIEnv *env, jcl
 const uint32_t PGPhotoEnhanceHistogramBins = 256;
 const uint32_t PGPhotoEnhanceSegments = 4;
 
+#ifdef USE_RUST_NATIVE
+void nfgram_image_calc_cdt(JNIEnv *env, jclass clazz, jobject hsvBuffer, jint width, jint height, jobject buffer, jobject calcBuffer) {
+#else
 JNIEXPORT void Java_org_telegram_messenger_Utilities_calcCDT(JNIEnv *env, jclass clazz, jobject hsvBuffer, jint width, jint height, jobject buffer, jobject calcBuffer) {
+#endif
     float imageWidth = width;
     float imageHeight = height;
     float _clipLimit = 1.25f;
@@ -637,6 +651,7 @@ JNIEXPORT void Java_org_telegram_messenger_Utilities_calcCDT(JNIEnv *env, jclass
     }
 }
 
+#ifndef USE_RUST_NATIVE
 JNIEXPORT jint Java_org_telegram_messenger_Utilities_pinBitmap(JNIEnv *env, jclass clazz, jobject bitmap) {
     if (bitmap == nullptr) {
         return 0;
@@ -651,6 +666,7 @@ JNIEXPORT void Java_org_telegram_messenger_Utilities_unpinBitmap(JNIEnv *env, jc
     }
     AndroidBitmap_unlockPixels(env, bitmap);
 }
+#endif
 
 #define SQUARE(i) ((i)*(i))
 
@@ -658,7 +674,11 @@ inline static void zeroClearInt(int *p, size_t count) {
     memset(p, 0, sizeof(int) * count);
 }
 
+#ifdef USE_RUST_NATIVE
+void nfgram_image_stack_blur_bitmap(JNIEnv *env, jclass clazz, jobject bitmap, jint radius) {
+#else
 JNIEXPORT void Java_org_telegram_messenger_Utilities_stackBlurBitmap(JNIEnv *env, jclass clazz, jobject bitmap, jint radius) {
+#endif
     if (radius < 1) {
         return;
     }
@@ -911,7 +931,11 @@ JNIEXPORT void Java_org_telegram_messenger_Utilities_stackBlurBitmap(JNIEnv *env
     AndroidBitmap_unlockPixels(env, bitmap);
 }
 
+#ifdef USE_RUST_NATIVE
+void nfgram_image_draw_dithered_gradient(JNIEnv *env, jclass clazz, jobject bitmap, jintArray colors, jint startX, jint startY, jint endX, jint endY) {
+#else
 JNIEXPORT void Java_org_telegram_messenger_Utilities_drawDitheredGradient(JNIEnv *env, jclass clazz, jobject bitmap, jintArray colors, jint startX, jint startY, jint endX, jint endY) {
+#endif
     AndroidBitmapInfo info;
     void *pixelsBuffer;
     int reason;
@@ -1134,7 +1158,11 @@ std::vector<std::pair<float, float>> gatherPositions(std::vector<std::pair<float
 thread_local static float *pixelCache = nullptr;
 thread_local static int pixelCacheSize = 0;
 
+#ifdef USE_RUST_NATIVE
+void nfgram_image_generate_gradient(JNIEnv *env, jclass clazz, jobject bitmap, jboolean unpin, jint phase, jfloat progress, jint width, jint height, jint stride, jintArray colors) {
+#else
 JNIEXPORT void Java_org_telegram_messenger_Utilities_generateGradient(JNIEnv *env, jclass clazz, jobject bitmap, jboolean unpin, jint phase, jfloat progress, jint width, jint height, jint stride, jintArray colors) {
+#endif
     if (!bitmap) {
         return;
     }

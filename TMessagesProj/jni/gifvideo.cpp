@@ -341,7 +341,17 @@ enum PARAM_NUM {
     PARAM_NUM_COUNT = 11,
 };
 
+#ifdef USE_RUST_NATIVE
+#define GIFVIDEO_EXPORT(ret, name) extern "C" ret nfgram_gifvideo_##name
+#else
+#define GIFVIDEO_EXPORT(ret, name) extern "C" JNIEXPORT ret JNICALL Java_org_telegram_ui_Components_AnimatedFileDrawable_##name
+#endif
+
+#ifdef USE_RUST_NATIVE
+extern "C" void nfgram_gifvideo_get_video_info(JNIEnv *env, jclass clazz, jint sdkVersion, jstring src, jintArray data) {
+#else
 extern "C" JNIEXPORT void JNICALL Java_org_telegram_ui_Components_AnimatedFileDrawable_getVideoInfo(JNIEnv *env, jclass clazz, jint sdkVersion, jstring src, jintArray data) {
+#endif
     VideoInfo *info = new VideoInfo();
 
     char const *srcString = env->GetStringUTFChars(src, 0);
@@ -443,7 +453,11 @@ extern "C" JNIEXPORT void JNICALL Java_org_telegram_ui_Components_AnimatedFileDr
     }
 }
 
+#ifdef USE_RUST_NATIVE
+extern "C" jlong nfgram_gifvideo_create_decoder(JNIEnv *env, jclass clazz, jstring src, jintArray data, jint account, jlong streamFileSize, jobject stream, jboolean preview) {
+#else
 extern "C" JNIEXPORT jlong JNICALL Java_org_telegram_ui_Components_AnimatedFileDrawable_createDecoder(JNIEnv *env, jclass clazz, jstring src, jintArray data, jint account, jlong streamFileSize, jobject stream, jboolean preview) {
+#endif
     VideoInfo *info = new VideoInfo();
 
     char const *srcString = env->GetStringUTFChars(src, 0);
@@ -566,7 +580,11 @@ extern "C" JNIEXPORT jlong JNICALL Java_org_telegram_ui_Components_AnimatedFileD
     return (jlong) (intptr_t) info;
 }
 
+#ifdef USE_RUST_NATIVE
+extern "C" void nfgram_gifvideo_destroy_decoder(JNIEnv *env, jclass clazz, jlong ptr) {
+#else
 extern "C" JNIEXPORT void JNICALL Java_org_telegram_ui_Components_AnimatedFileDrawable_destroyDecoder(JNIEnv *env, jclass clazz, jlong ptr) {
+#endif
     if (ptr == NULL) {
         return;
     }
@@ -591,7 +609,11 @@ extern "C" JNIEXPORT void JNICALL Java_org_telegram_ui_Components_AnimatedFileDr
     delete info;
 }
 
+#ifdef USE_RUST_NATIVE
+extern "C" void nfgram_gifvideo_stop_decoder(JNIEnv *env, jclass clazz, jlong ptr) {
+#else
 extern "C" JNIEXPORT void JNICALL Java_org_telegram_ui_Components_AnimatedFileDrawable_stopDecoder(JNIEnv *env, jclass clazz, jlong ptr) {
+#endif
     if (ptr == NULL) {
         return;
     }
@@ -599,7 +621,11 @@ extern "C" JNIEXPORT void JNICALL Java_org_telegram_ui_Components_AnimatedFileDr
     info->stopped = true;
 }
 
+#ifdef USE_RUST_NATIVE
+extern "C" void nfgram_gifvideo_prepare_to_seek(JNIEnv *env, jclass clazz, jlong ptr) {
+#else
 extern "C" JNIEXPORT void JNICALL Java_org_telegram_ui_Components_AnimatedFileDrawable_prepareToSeek(JNIEnv *env, jclass clazz, jlong ptr) {
+#endif
     if (ptr == NULL) {
         return;
     }
@@ -613,7 +639,11 @@ void push_time(JNIEnv *env, VideoInfo* info, jintArray data) {
     env->ReleaseIntArrayElements(data, dataArr, 0);
 }
 
+#ifdef USE_RUST_NATIVE
+extern "C" void nfgram_gifvideo_seek_to_ms(JNIEnv *env, jclass clazz, jlong ptr, jlong ms, jintArray data, jboolean precise) {
+#else
 extern "C" JNIEXPORT void JNICALL Java_org_telegram_ui_Components_AnimatedFileDrawable_seekToMs(JNIEnv *env, jclass clazz, jlong ptr, jlong ms, jintArray data, jboolean precise) {
+#endif
     if (ptr == NULL) {
         return;
     }
@@ -756,7 +786,11 @@ static inline void writeFrameToBitmap(JNIEnv *env, VideoInfo *info, jintArray da
     }
 }
 
+#ifdef USE_RUST_NATIVE
+extern "C" int nfgram_gifvideo_get_frame_at_time(JNIEnv *env, jclass clazz, jlong ptr, jlong ms, jobject bitmap, jintArray data, jint stride) {
+#else
 extern "C" JNIEXPORT int JNICALL Java_org_telegram_ui_Components_AnimatedFileDrawable_getFrameAtTime(JNIEnv *env, jclass clazz, jlong ptr, jlong ms, jobject bitmap, jintArray data, jint stride) {
+#endif
     if (ptr == NULL || bitmap == nullptr || data == nullptr) {
         return 0;
     }
@@ -856,7 +890,11 @@ extern "C" JNIEXPORT int JNICALL Java_org_telegram_ui_Components_AnimatedFileDra
     }
 }
 
+#ifdef USE_RUST_NATIVE
+extern "C" jint nfgram_gifvideo_get_video_frame(JNIEnv *env, jclass clazz, jlong ptr, jobject bitmap, jintArray data, jint stride, jboolean preview, jfloat start_time, jfloat end_time, jboolean loop) {
+#else
 extern "C" JNIEXPORT jint JNICALL Java_org_telegram_ui_Components_AnimatedFileDrawable_getVideoFrame(JNIEnv *env, jclass clazz, jlong ptr, jobject bitmap, jintArray data, jint stride, jboolean preview, jfloat start_time, jfloat end_time, jboolean loop) {
+#endif
     if (ptr == NULL || bitmap == nullptr) {
         return 0;
     }
@@ -960,7 +998,11 @@ extern "C" JNIEXPORT jint JNICALL Java_org_telegram_ui_Components_AnimatedFileDr
     return 0;
 }
 
+#ifdef USE_RUST_NATIVE
+extern "C" jint nfgram_gifvideo_on_jni_load(JavaVM *vm, JNIEnv *env) {
+#else
 extern "C" jint videoOnJNILoad(JavaVM *vm, JNIEnv *env) {
+#endif
     //av_log_set_callback(custom_log);
     DEBUG_REF("gifvideo.cpp AnimatedFileDrawableStream ref");
     jclass_AnimatedFileDrawableStream = (jclass) env->NewGlobalRef(env->FindClass("org/telegram/messenger/AnimatedFileDrawableStream"));

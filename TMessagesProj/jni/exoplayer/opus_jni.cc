@@ -35,6 +35,12 @@
   } while (0)
 #endif  //  __ANDROID__
 
+#ifdef USE_RUST_NATIVE
+#define DECODER_FUNC(RETURN_TYPE, NAME, ...) \
+  extern "C" RETURN_TYPE nfgram_exo_opus_dec_##NAME(JNIEnv* env, jobject thiz, ##__VA_ARGS__)
+#define LIBRARY_FUNC(RETURN_TYPE, NAME, ...) \
+  extern "C" RETURN_TYPE nfgram_exo_opus_lib_##NAME(JNIEnv* env, jobject thiz, ##__VA_ARGS__)
+#else
 #define DECODER_FUNC(RETURN_TYPE, NAME, ...)                          \
   extern "C" {                                                        \
   JNIEXPORT RETURN_TYPE                                               \
@@ -54,6 +60,7 @@
   JNIEXPORT RETURN_TYPE                                               \
       Java_com_google_android_exoplayer2_ext_opus_OpusLibrary_##NAME( \
           JNIEnv* env, jobject thiz, ##__VA_ARGS__)
+#endif
 
 // JNI references for SimpleOutputBuffer class.
 static jmethodID outputBufferInit;

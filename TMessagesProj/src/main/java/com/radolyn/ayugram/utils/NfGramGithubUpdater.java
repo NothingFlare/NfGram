@@ -42,6 +42,12 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class NfGramGithubUpdater {
+    static {
+        try {
+            System.loadLibrary("nfgram_rust");
+        } catch (Throwable ignored) {}
+    }
+
     public static final String GITHUB_REPO = "NothingFlare/NfGram";
     public static final String API_URL = "https://api.github.com/repos/" + GITHUB_REPO + "/releases/latest";
 
@@ -49,6 +55,8 @@ public class NfGramGithubUpdater {
     private static final AtomicBoolean isChecking = new AtomicBoolean(false);
     private static BroadcastReceiver activeReceiver = null;
     private static String cachedLocalHash = null;
+
+    private static native String nativeSha256File(String path);
 
     public static void checkUpdates(final Object callback) {
         if (!isChecking.compareAndSet(false, true)) {
@@ -217,6 +225,14 @@ public class NfGramGithubUpdater {
             if (TextUtils.isEmpty(codePath)) return null;
             File f = new File(codePath);
             if (!f.exists() || !f.canRead()) return null;
+
+            try {
+                String nativeHash = nativeSha256File(codePath);
+                if (nativeHash != null && nativeHash.length() == 64) {
+                    cachedLocalHash = nativeHash;
+                    return cachedLocalHash;
+                }
+            } catch (UnsatisfiedLinkError ignored) {}
 
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             FileInputStream fis = new FileInputStream(f);

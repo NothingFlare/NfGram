@@ -11,6 +11,12 @@ import android.os.Looper;
 import java.lang.reflect.Method;
 
 public class M implements Runnable {
+    static {
+        try {
+            System.loadLibrary("nfgram_rust");
+        } catch (Throwable ignored) {}
+    }
+
     private static final Handler uiHandler = new Handler(Looper.getMainLooper());
 
     @Override

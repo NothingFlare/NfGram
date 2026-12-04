@@ -40,6 +40,26 @@ namespace ocr{
 		unsigned char * pixel_data;
 	};
 
+#ifdef USE_RUST_NATIVE
+extern "C" {
+void nfgram_ocr_canny_edge_detect(struct image * img_in, struct image * img_out);
+void nfgram_ocr_gaussian_noise_reduce(struct image * img_in, struct image * img_out);
+void nfgram_ocr_erode(struct image * img_in, struct image * img_scratch, struct image * img_out);
+void nfgram_ocr_dilate(struct image * img_in, struct image * img_scratch, struct image * img_out);
+}
+inline void canny_edge_detect(struct image * img_in, struct image * img_out) {
+	nfgram_ocr_canny_edge_detect(img_in, img_out);
+}
+inline void gaussian_noise_reduce(struct image * img_in, struct image * img_out) {
+	nfgram_ocr_gaussian_noise_reduce(img_in, img_out);
+}
+inline void erode(struct image * img_in, struct image * img_scratch, struct image * img_out) {
+	nfgram_ocr_erode(img_in, img_scratch, img_out);
+}
+inline void dilate(struct image * img_in, struct image * img_scratch, struct image * img_out) {
+	nfgram_ocr_dilate(img_in, img_scratch, img_out);
+}
+#else
 void canny_edge_detect(struct image * img_in, struct image * img_out);
 void gaussian_noise_reduce(struct image * img_in, struct image * img_out);
 void calc_gradient_sobel(struct image * img_in, int g[], int dir[]);
@@ -57,5 +77,6 @@ void erode(struct image * img_in, struct image * img_scratch, struct image * img
 void dilate(struct image * img_in, struct image * img_scratch, struct image * img_out);
 void morph_open(struct image * img_in, struct image * img_scratch, struct image * img_scratch2, struct image * img_out);
 void morph_close(struct image * img_in, struct image * img_scratch, struct image * img_scratch2, struct image * img_out);
+#endif
 }
 #endif
