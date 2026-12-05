@@ -1035,8 +1035,8 @@ unsafe extern "C" fn rust_aes_ctr_decryption_byte_array(
     key: jbyteArray,
     iv: jbyteArray,
     offset: jint,
-    file_offset: jlong,
-    length: jint,
+    length: jlong,
+    file_offset: jint,
 ) {
     if buffer.is_null()
         || key.is_null()
@@ -1048,7 +1048,7 @@ unsafe extern "C" fn rust_aes_ctr_decryption_byte_array(
         return;
     }
     let buf_len = get_array_length(env, buffer);
-    if (offset as i64) + (length as i64) > (buf_len as i64)
+    if (offset as i64) + length > (buf_len as i64)
         || get_array_length(env, key) < 32
         || get_array_length(env, iv) < 16
     {
@@ -1104,7 +1104,7 @@ unsafe extern "C" fn rust_aes_cbc_encryption_byte_array(
     iv: jbyteArray,
     offset: jint,
     length: jint,
-    _file_offset: jint,
+    file_offset: jint,
     encrypt: jint,
 ) {
     if buffer.is_null() || key.is_null() || iv.is_null() || offset < 0 || length <= 0 {
@@ -1136,6 +1136,10 @@ unsafe extern "C" fn rust_aes_cbc_encryption_byte_array(
     let mut iv_arr = [0u8; 16];
     std::ptr::copy_nonoverlapping(key_ptr as *const u8, key_arr.as_mut_ptr(), 32);
     std::ptr::copy_nonoverlapping(iv_ptr as *const u8, iv_arr.as_mut_ptr(), 16);
+    if encrypt == 0 && file_offset != 0 {
+        let o = ((file_offset as u32).wrapping_add(15)) / 16;
+        iv_arr[12..16].copy_from_slice(&o.to_be_bytes());
+    }
 
     let data = std::slice::from_raw_parts_mut(
         (buf_ptr as *mut u8).add(offset as usize),
@@ -1143,10 +1147,9 @@ unsafe extern "C" fn rust_aes_cbc_encryption_byte_array(
     );
     crypto::aes_cbc_in_place(data, &key_arr, &mut iv_arr, encrypt != 0);
 
-    std::ptr::copy_nonoverlapping(iv_arr.as_ptr(), iv_ptr as *mut u8, 16);
     release_byte_array_elements(env, buffer, buf_ptr, 0);
     release_byte_array_elements(env, key, key_ptr, JNI_ABORT);
-    release_byte_array_elements(env, iv, iv_ptr, 0);
+    release_byte_array_elements(env, iv, iv_ptr, JNI_ABORT);
 }
 
 #[cfg(not(test))]

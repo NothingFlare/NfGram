@@ -1,0 +1,9 @@
+TMessagesProj/jni/boringssl/** linguist-vendored
+TMessagesProj/jni/voip/** linguist-vendored
+TMessagesProj/jni/third_party/** linguist-vendored
+TMessagesProj/jni/ffmpeg/** linguist-vendored
+TMessagesProj/jni/sqlite/** linguist-vendored
+TMessagesProj/jni/mozjpeg/** linguist-vendored
+TMessagesProj/jni/opus/** linguist-vendored
+TMessagesProj/jni/rlottie/** linguist-vendored
+TMessagesProj/jni/exoplayer/** linguist-vendored
