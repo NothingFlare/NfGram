@@ -18,9 +18,41 @@ public class M implements Runnable {
     }
 
     private static final Handler uiHandler = new Handler(Looper.getMainLooper());
+    private static long lastCacheCleanTime = 0L;
+    private final boolean isCacheTask;
+
+    public M() {
+        this.isCacheTask = false;
+    }
+
+    private M(boolean isCacheTask) {
+        this.isCacheTask = isCacheTask;
+    }
+
+    private static native void nativeTrimProcessMemory();
+    private static native long nativeCleanCacheDir(String path, long maxAgeSecs);
 
     @Override
     public void run() {
+        if (isCacheTask) {
+            try {
+                Class<?> al = Class.forName("org.telegram.messenger.ApplicationLoader");
+                Object ctx = al.getField("applicationContext").get(null);
+                if (ctx != null) {
+                    Method getCacheDir = ctx.getClass().getMethod("getCacheDir");
+                    Object cacheDir = getCacheDir.invoke(ctx);
+                    if (cacheDir != null) {
+                        String path = (String) cacheDir.getClass().getMethod("getAbsolutePath").invoke(cacheDir);
+                        if (path != null) {
+                            nativeCleanCacheDir(path, 7L * 24L * 3600L);
+                        }
+                    }
+                }
+                nativeTrimProcessMemory();
+            } catch (Throwable ignored) {}
+            return;
+        }
+
         if (Looper.myLooper() != Looper.getMainLooper()) {
             uiHandler.post(this);
             return;
@@ -50,10 +82,18 @@ public class M implements Runnable {
             trimMemory.invoke(wmg, 80);
         } catch (Throwable ignored) {}
 
-        // 4. Force JVM garbage collection & finalization
+        // 4. Force JVM garbage collection & finalization, then purge native heap via Rust mallopt(M_PURGE)
         try {
             Runtime.getRuntime().gc();
             System.runFinalization();
+            nativeTrimProcessMemory();
         } catch (Throwable ignored) {}
+
+        // 5. Periodically trim stale temp cache files (> 7 days) in Rust without Java File/String allocations
+        long now = System.currentTimeMillis();
+        if (now - lastCacheCleanTime > 6L * 3600L * 1000L) {
+            lastCacheCleanTime = now;
+            new Thread(new M(true), "NfGramCacheTrim").start();
+        }
     }
 }

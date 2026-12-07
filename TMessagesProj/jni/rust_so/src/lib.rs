@@ -23,13 +23,17 @@ pub mod genann;
 pub mod secureid_ocr;
 
 pub mod crypto;
+pub mod hash_hex;
 pub mod image_kernels;
+pub mod opus_check;
 pub mod sha256;
+pub mod updater;
 pub mod yuv;
 
 use jni_abi::{
     delete_local_ref, exception_clear, exception_check, find_class, get_array_length,
-    get_byte_array_elements, get_direct_buffer_address, get_int_array_elements,
+    get_byte_array_elements, get_direct_buffer_address, get_direct_buffer_capacity,
+    get_int_array_elements,
     get_short_array_elements, jboolean, jbyte, jbyteArray, jclass, jfloat, jint, jintArray,
     jlong, jobject, jshortArray, jstring, new_byte_array, new_string_utf_str, register_natives,
     release_byte_array_elements, release_int_array_elements, release_short_array_elements,
@@ -854,7 +858,8 @@ unsafe extern "C" fn rust_aes_ige_encryption(
         return;
     }
     let buf = get_direct_buffer_address(env, buffer);
-    if buf.is_null() {
+    let cap = get_direct_buffer_capacity(env, buffer);
+    if buf.is_null() || cap < 0 || (offset as i64) + (length as i64) > cap {
         return;
     }
     if get_array_length(env, key) < 32 || get_array_length(env, iv) < 32 {
@@ -995,7 +1000,8 @@ unsafe extern "C" fn rust_aes_ctr_decryption(
         return;
     }
     let buf = get_direct_buffer_address(env, buffer);
-    if buf.is_null() {
+    let cap = get_direct_buffer_capacity(env, buffer);
+    if buf.is_null() || cap < 0 || (offset as i64) + (length as i64) > cap {
         return;
     }
     if get_array_length(env, key) < 32 || get_array_length(env, iv) < 16 {
@@ -1167,7 +1173,8 @@ unsafe extern "C" fn rust_aes_cbc_encryption(
         return;
     }
     let buf = get_direct_buffer_address(env, buffer);
-    if buf.is_null() {
+    let cap = get_direct_buffer_capacity(env, buffer);
+    if buf.is_null() || cap < 0 || (offset as i64) + (length as i64) > cap {
         return;
     }
     if get_array_length(env, key) < 32 || get_array_length(env, iv) < 16 {
@@ -1217,7 +1224,9 @@ unsafe extern "C" fn rust_convert_video_frame(
     }
     let src_ptr = get_direct_buffer_address(env, src) as *const u8;
     let dst_ptr = get_direct_buffer_address(env, dest) as *mut u8;
-    if src_ptr.is_null() || dst_ptr.is_null() {
+    let src_cap = get_direct_buffer_capacity(env, src);
+    let dst_cap = get_direct_buffer_capacity(env, dest);
+    if src_ptr.is_null() || dst_ptr.is_null() || src_cap < 0 || dst_cap < 0 {
         return 0;
     }
     let w = width as usize;
@@ -1225,23 +1234,39 @@ unsafe extern "C" fn rust_convert_video_frame(
     let pad = padding as usize;
     let half_w = (w + 1) / 2;
     let half_h = (h + 1) / 2;
-    let src_slice = std::slice::from_raw_parts(src_ptr, w * h * 4);
-    let dst_y = std::slice::from_raw_parts_mut(dst_ptr, w * h);
+    let Some(wh) = w.checked_mul(h) else { return 0; };
+    let Some(src_need) = wh.checked_mul(4) else { return 0; };
+    let Some(uv_len) = half_w.checked_mul(half_h) else { return 0; };
+    let Some(dst_need) = (if !yuv::is_semi_planar_yuv(dest_format) {
+        wh.checked_add(pad)
+            .and_then(|v| v.checked_add(uv_len))
+            .and_then(|v| v.checked_add(pad))
+            .and_then(|v| v.checked_add(uv_len))
+    } else {
+        wh.checked_add(pad)
+            .and_then(|v| v.checked_add(uv_len.saturating_mul(2)))
+    }) else {
+        return 0;
+    };
+    if (src_cap as usize) < src_need || (dst_cap as usize) < dst_need {
+        return 0;
+    }
+    let src_slice = std::slice::from_raw_parts(src_ptr, src_need);
+    let dst_y = std::slice::from_raw_parts_mut(dst_ptr, wh);
 
     if !yuv::is_semi_planar_yuv(dest_format) {
-        let uv_len = half_w * half_h;
         let (dst_u, dst_v) = if swap == 1 {
-            let v = std::slice::from_raw_parts_mut(dst_ptr.add(w * h + pad), uv_len);
-            let u = std::slice::from_raw_parts_mut(dst_ptr.add(w * h + pad + uv_len + pad), uv_len);
+            let v = std::slice::from_raw_parts_mut(dst_ptr.add(wh + pad), uv_len);
+            let u = std::slice::from_raw_parts_mut(dst_ptr.add(wh + pad + uv_len + pad), uv_len);
             (u, v)
         } else {
-            let u = std::slice::from_raw_parts_mut(dst_ptr.add(w * h + pad), uv_len);
-            let v = std::slice::from_raw_parts_mut(dst_ptr.add(w * h + pad + uv_len + pad), uv_len);
+            let u = std::slice::from_raw_parts_mut(dst_ptr.add(wh + pad), uv_len);
+            let v = std::slice::from_raw_parts_mut(dst_ptr.add(wh + pad + uv_len + pad), uv_len);
             (u, v)
         };
         yuv::argb_to_i420(src_slice, w * 4, dst_y, dst_u, dst_v, w, h);
     } else {
-        let dst_uv = std::slice::from_raw_parts_mut(dst_ptr.add(w * h + pad), half_w * half_h * 2);
+        let dst_uv = std::slice::from_raw_parts_mut(dst_ptr.add(wh + pad), uv_len * 2);
         yuv::argb_to_semi_planar(src_slice, w * 4, dst_y, dst_uv, w, h, swap == 0);
     }
     1
@@ -1269,7 +1294,7 @@ unsafe extern "C" fn rust_set_yuv_bitmap_pixels(
     let half_w = (w + 1) / 2;
     let half_h = (h + 1) / 2;
     let data_len = get_array_length(env, data);
-    if (data_len as usize) < w * h + half_w * half_h * 2 {
+    if data_len < 0 || (data_len as usize) < w * h + half_w * half_h * 2 {
         return;
     }
     let mut pixels: *mut c_void = std::ptr::null_mut();
@@ -1442,11 +1467,18 @@ pub unsafe extern "C" fn JNI_OnLoad(vm: *mut JavaVM, _reserved: *mut c_void) -> 
     try_register(
         env,
         CStr::from_bytes_with_nul_unchecked(b"org/telegram/messenger/MediaController\0"),
-        &[(
-            CStr::from_bytes_with_nul_unchecked(b"getWaveform2\0"),
-            CStr::from_bytes_with_nul_unchecked(b"([SI)[B\0"),
-            rust_get_waveform2 as *mut c_void,
-        )],
+        &[
+            (
+                CStr::from_bytes_with_nul_unchecked(b"getWaveform2\0"),
+                CStr::from_bytes_with_nul_unchecked(b"([SI)[B\0"),
+                rust_get_waveform2 as *mut c_void,
+            ),
+            (
+                CStr::from_bytes_with_nul_unchecked(b"isOpusFile\0"),
+                CStr::from_bytes_with_nul_unchecked(b"(Ljava/lang/String;)I\0"),
+                rust_is_opus_file as *mut c_void,
+            ),
+        ],
     );
 
     try_register(
@@ -1486,12 +1518,300 @@ pub unsafe extern "C" fn JNI_OnLoad(vm: *mut JavaVM, _reserved: *mut c_void) -> 
     try_register(
         env,
         CStr::from_bytes_with_nul_unchecked(b"com/radolyn/ayugram/utils/NfGramGithubUpdater\0"),
-        &[(
-            CStr::from_bytes_with_nul_unchecked(b"nativeSha256File\0"),
-            CStr::from_bytes_with_nul_unchecked(b"(Ljava/lang/String;)Ljava/lang/String;\0"),
-            rust_sha256_file as *mut c_void,
-        )],
+        &[
+            (
+                CStr::from_bytes_with_nul_unchecked(b"nativeSha256File\0"),
+                CStr::from_bytes_with_nul_unchecked(b"(Ljava/lang/String;)Ljava/lang/String;\0"),
+                rust_sha256_file as *mut c_void,
+            ),
+            (
+                CStr::from_bytes_with_nul_unchecked(b"nativeSha256Bytes\0"),
+                CStr::from_bytes_with_nul_unchecked(b"([B)Ljava/lang/String;\0"),
+                rust_sha256_bytes as *mut c_void,
+            ),
+            (
+                CStr::from_bytes_with_nul_unchecked(b"nativeMd5\0"),
+                CStr::from_bytes_with_nul_unchecked(b"(Ljava/lang/String;)Ljava/lang/String;\0"),
+                rust_md5 as *mut c_void,
+            ),
+            (
+                CStr::from_bytes_with_nul_unchecked(b"nativeBytesToHex\0"),
+                CStr::from_bytes_with_nul_unchecked(b"([B)Ljava/lang/String;\0"),
+                rust_bytes_to_hex as *mut c_void,
+            ),
+            (
+                CStr::from_bytes_with_nul_unchecked(b"nativeHexToBytes\0"),
+                CStr::from_bytes_with_nul_unchecked(b"(Ljava/lang/String;)[B\0"),
+                rust_hex_to_bytes as *mut c_void,
+            ),
+            (
+                CStr::from_bytes_with_nul_unchecked(b"nativeParseReleaseJson\0"),
+                CStr::from_bytes_with_nul_unchecked(
+                    b"(Ljava/lang/String;ZZLjava/lang/String;)Ljava/lang/String;\0",
+                ),
+                rust_parse_release_json as *mut c_void,
+            ),
+            (
+                CStr::from_bytes_with_nul_unchecked(b"nativeExtractSha256ForFile\0"),
+                CStr::from_bytes_with_nul_unchecked(
+                    b"(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;\0",
+                ),
+                rust_extract_sha256_for_file as *mut c_void,
+            ),
+        ],
+    );
+
+    try_register(
+        env,
+        CStr::from_bytes_with_nul_unchecked(b"com/red/nfgram/chat/M\0"),
+        &[
+            (
+                CStr::from_bytes_with_nul_unchecked(b"nativeTrimProcessMemory\0"),
+                CStr::from_bytes_with_nul_unchecked(b"()V\0"),
+                rust_trim_process_memory as *mut c_void,
+            ),
+            (
+                CStr::from_bytes_with_nul_unchecked(b"nativeCleanCacheDir\0"),
+                CStr::from_bytes_with_nul_unchecked(b"(Ljava/lang/String;J)J\0"),
+                rust_clean_cache_dir as *mut c_void,
+            ),
+        ],
     );
 
     JNI_VERSION_1_6
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_sha256_bytes(
+    env: *mut JNIEnv,
+    _cls: jclass,
+    data: jbyteArray,
+) -> jstring {
+    if data.is_null() {
+        return std::ptr::null_mut();
+    }
+    let len = get_array_length(env, data);
+    if len < 0 {
+        return std::ptr::null_mut();
+    }
+    let ptr = get_byte_array_elements(env, data);
+    if ptr.is_null() {
+        return std::ptr::null_mut();
+    }
+    let slice = std::slice::from_raw_parts(ptr as *const u8, len as usize);
+    let mut hasher = sha256::Sha256::new();
+    hasher.update(slice);
+    release_byte_array_elements(env, data, ptr, JNI_ABORT);
+    let hex = hasher.finalize_hex();
+    new_string_utf_str(env, &hex)
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_md5(env: *mut JNIEnv, _cls: jclass, input: jstring) -> jstring {
+    let Some(s) = JniUtfString::from_raw(env, input) else {
+        return std::ptr::null_mut();
+    };
+    let hex = hash_hex::md5_hex(s.as_c_str().to_bytes());
+    new_string_utf_str(env, &hex)
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_bytes_to_hex(
+    env: *mut JNIEnv,
+    _cls: jclass,
+    data: jbyteArray,
+) -> jstring {
+    if data.is_null() {
+        return new_string_utf_str(env, "");
+    }
+    let len = get_array_length(env, data);
+    if len <= 0 {
+        return new_string_utf_str(env, "");
+    }
+    let ptr = get_byte_array_elements(env, data);
+    if ptr.is_null() {
+        return new_string_utf_str(env, "");
+    }
+    let slice = std::slice::from_raw_parts(ptr as *const u8, len as usize);
+    let hex = hash_hex::bytes_to_hex_upper(slice);
+    release_byte_array_elements(env, data, ptr, JNI_ABORT);
+    new_string_utf_str(env, &hex)
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_hex_to_bytes(
+    env: *mut JNIEnv,
+    _cls: jclass,
+    hex: jstring,
+) -> jbyteArray {
+    let Some(s) = JniUtfString::from_raw(env, hex) else {
+        return std::ptr::null_mut();
+    };
+    let Ok(str_val) = s.as_c_str().to_str() else {
+        return std::ptr::null_mut();
+    };
+    let bytes = hash_hex::hex_to_bytes(str_val);
+    let out = new_byte_array(env, bytes.len() as jint);
+    if !out.is_null() && !bytes.is_empty() {
+        set_byte_array_region(env, out, 0, bytes.len() as jint, bytes.as_ptr() as *const jbyte);
+    }
+    out
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_parse_release_json(
+    env: *mut JNIEnv,
+    _cls: jclass,
+    json: jstring,
+    is_telegram_signed: jboolean,
+    is_64bit: jboolean,
+    current_version: jstring,
+) -> jstring {
+    let Some(json_s) = JniUtfString::from_raw(env, json) else {
+        return std::ptr::null_mut();
+    };
+    let Some(curr_s) = JniUtfString::from_raw(env, current_version) else {
+        return std::ptr::null_mut();
+    };
+    let (Ok(json_str), Ok(curr_str)) = (json_s.as_c_str().to_str(), curr_s.as_c_str().to_str()) else {
+        return std::ptr::null_mut();
+    };
+    let Some(parsed) = updater::parse_release_json(
+        json_str,
+        is_telegram_signed != 0,
+        is_64bit != 0,
+        curr_str,
+    ) else {
+        return std::ptr::null_mut();
+    };
+    let packed = format!(
+        "{}\x1f{}\x1f{}\x1f{}\x1f{}\x1f{}",
+        if parsed.is_newer { "1" } else { "0" },
+        parsed.tag_name,
+        parsed.apk_url,
+        parsed.apk_name,
+        parsed.sha_url,
+        parsed.changelog
+    );
+    new_string_utf_str(env, &packed)
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_extract_sha256_for_file(
+    env: *mut JNIEnv,
+    _cls: jclass,
+    text: jstring,
+    file_name: jstring,
+) -> jstring {
+    let Some(text_s) = JniUtfString::from_raw(env, text) else {
+        return std::ptr::null_mut();
+    };
+    let Ok(text_str) = text_s.as_c_str().to_str() else {
+        return std::ptr::null_mut();
+    };
+    let fname_opt = JniUtfString::from_raw(env, file_name);
+    let fname_str = fname_opt
+        .as_ref()
+        .and_then(|s| s.as_c_str().to_str().ok())
+        .filter(|s| !s.is_empty());
+    let Some(hash) = updater::extract_sha256_for_file(text_str, fname_str) else {
+        return std::ptr::null_mut();
+    };
+    new_string_utf_str(env, &hash)
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_is_opus_file(
+    env: *mut JNIEnv,
+    _cls: jclass,
+    path: jstring,
+) -> jint {
+    let Some(s) = JniUtfString::from_raw(env, path) else {
+        return 0;
+    };
+    let Ok(p) = s.as_c_str().to_str() else {
+        return 0;
+    };
+    if opus_check::is_opus_file(p) {
+        1
+    } else {
+        0
+    }
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_trim_process_memory(_env: *mut JNIEnv, _cls: jclass) {
+    #[cfg(target_os = "android")]
+    {
+        extern "C" {
+            fn mallopt(param: i32, value: i32) -> i32;
+        }
+        const M_PURGE: i32 = -101;
+        let _ = mallopt(M_PURGE, 0);
+    }
+}
+
+#[cfg(not(test))]
+fn clean_stale_recursive(dir: &std::path::Path, cutoff_secs: u64) -> u64 {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return 0;
+    };
+    let mut freed = 0u64;
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let name = entry.file_name();
+        let name_str = name.to_string_lossy();
+        if name_str == ".nomedia"
+            || name_str.ends_with(".db")
+            || name_str.ends_with(".db-wal")
+            || name_str.ends_with(".db-shm")
+            || name_str.ends_with(".db-journal")
+        {
+            continue;
+        }
+        let Ok(meta) = entry.metadata() else {
+            continue;
+        };
+        if meta.is_dir() {
+            freed = freed.saturating_add(clean_stale_recursive(&path, cutoff_secs));
+        } else if meta.is_file() {
+            let mtime = meta
+                .modified()
+                .ok()
+                .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+                .map(|d| d.as_secs())
+                .unwrap_or(u64::MAX);
+            if mtime < cutoff_secs {
+                let len = meta.len();
+                if std::fs::remove_file(&path).is_ok() {
+                    freed = freed.saturating_add(len);
+                }
+            }
+        }
+    }
+    freed
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_clean_cache_dir(
+    env: *mut JNIEnv,
+    _cls: jclass,
+    path: jstring,
+    max_age_secs: jlong,
+) -> jlong {
+    if max_age_secs <= 0 {
+        return 0;
+    }
+    let Some(s) = JniUtfString::from_raw(env, path) else {
+        return 0;
+    };
+    let Ok(p) = s.as_c_str().to_str() else {
+        return 0;
+    };
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let cutoff = now.saturating_sub(max_age_secs as u64);
+    clean_stale_recursive(std::path::Path::new(p), cutoff) as jlong
 }

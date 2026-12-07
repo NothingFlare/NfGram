@@ -57,6 +57,12 @@ public class NfGramGithubUpdater {
     private static String cachedLocalHash = null;
 
     private static native String nativeSha256File(String path);
+    private static native String nativeSha256Bytes(byte[] data);
+    public static native String nativeMd5(String input);
+    public static native String nativeBytesToHex(byte[] data);
+    public static native byte[] nativeHexToBytes(String hex);
+    private static native String nativeParseReleaseJson(String json, boolean isTelegramSigned, boolean is64Bit, String currentVersion);
+    private static native String nativeExtractSha256ForFile(String text, String fileName);
 
     public static void checkUpdates(final Object callback) {
         if (!isChecking.compareAndSet(false, true)) {
@@ -118,64 +124,91 @@ public class NfGramGithubUpdater {
             }
             reader.close();
 
-            JSONObject release = new JSONObject(sb.toString());
-            final String tagName = release.optString("tag_name", "");
-            final String changelog = release.optString("body", "");
-            JSONArray assets = release.optJSONArray("assets");
+            String jsonBody = sb.toString();
+            boolean isTelegramSigned = isTelegramKeyInstalled(getContext());
+            boolean is64 = Build.SUPPORTED_ABIS != null && Build.SUPPORTED_ABIS.length > 0 && Build.SUPPORTED_ABIS[0].contains("64");
+            String currentVersion = getCurrentVersion();
 
-            String arm64Url = null;
-            String arm64Name = null;
-            String universalUrl = null;
-            String universalName = null;
-            String telegramkeyUrl = null;
-            String telegramkeyName = null;
+            String tagName = "";
+            String changelog = "";
             String apkUrl = null;
             String apkName = null;
             String shaUrl = null;
+            boolean isNewer = false;
+            boolean parsedInRust = false;
 
-            if (assets != null) {
-                for (int i = 0; i < assets.length(); i++) {
-                    JSONObject asset = assets.getJSONObject(i);
-                    String name = asset.optString("name", "");
-                    String lower = name.toLowerCase();
-                    if (lower.endsWith(".apk")) {
-                        if (lower.contains("telegramkey")) {
-                            telegramkeyUrl = asset.optString("browser_download_url", null);
-                            telegramkeyName = name;
-                        } else if (lower.contains("arm64")) {
-                            arm64Url = asset.optString("browser_download_url", null);
-                            arm64Name = name;
-                        } else {
-                            universalUrl = asset.optString("browser_download_url", null);
-                            universalName = name;
-                        }
-                    } else if (lower.equals("sha256.txt") || lower.equals("hashes.txt") || lower.equals("checksums.txt") || lower.endsWith(".sha256")) {
-                        shaUrl = asset.optString("browser_download_url", null);
+            try {
+                String packed = nativeParseReleaseJson(jsonBody, isTelegramSigned, is64, currentVersion);
+                if (packed != null) {
+                    String[] parts = packed.split("\u001f", 6);
+                    if (parts.length == 6) {
+                        isNewer = "1".equals(parts[0]);
+                        tagName = parts[1];
+                        apkUrl = parts[2].isEmpty() ? null : parts[2];
+                        apkName = parts[3].isEmpty() ? null : parts[3];
+                        shaUrl = parts[4].isEmpty() ? null : parts[4];
+                        changelog = parts[5];
+                        parsedInRust = true;
                     }
                 }
-            }
+            } catch (UnsatisfiedLinkError ignored) {}
 
-            boolean isTelegramSigned = isTelegramKeyInstalled(getContext());
-            if (isTelegramSigned && telegramkeyUrl != null) {
-                apkUrl = telegramkeyUrl;
-                apkName = telegramkeyName;
-            } else {
-                boolean is64 = Build.SUPPORTED_ABIS != null && Build.SUPPORTED_ABIS.length > 0 && Build.SUPPORTED_ABIS[0].contains("64");
-                if (is64 && arm64Url != null) {
-                    apkUrl = arm64Url;
-                    apkName = arm64Name;
-                } else if (universalUrl != null) {
-                    apkUrl = universalUrl;
-                    apkName = universalName;
-                } else if (arm64Url != null) {
-                    apkUrl = arm64Url;
-                    apkName = arm64Name;
+            if (!parsedInRust) {
+                JSONObject release = new JSONObject(jsonBody);
+                tagName = release.optString("tag_name", "");
+                changelog = release.optString("body", "");
+                JSONArray assets = release.optJSONArray("assets");
+
+                String arm64Url = null;
+                String arm64Name = null;
+                String universalUrl = null;
+                String universalName = null;
+                String telegramkeyUrl = null;
+                String telegramkeyName = null;
+
+                if (assets != null) {
+                    for (int i = 0; i < assets.length(); i++) {
+                        JSONObject asset = assets.getJSONObject(i);
+                        String name = asset.optString("name", "");
+                        String lower = name.toLowerCase();
+                        if (lower.endsWith(".apk")) {
+                            if (lower.contains("telegramkey")) {
+                                telegramkeyUrl = asset.optString("browser_download_url", null);
+                                telegramkeyName = name;
+                            } else if (lower.contains("arm64")) {
+                                arm64Url = asset.optString("browser_download_url", null);
+                                arm64Name = name;
+                            } else {
+                                universalUrl = asset.optString("browser_download_url", null);
+                                universalName = name;
+                            }
+                        } else if (lower.equals("sha256.txt") || lower.equals("hashes.txt") || lower == "checksums.txt" || lower.endsWith(".sha256")) {
+                            shaUrl = asset.optString("browser_download_url", null);
+                        }
+                    }
                 }
+
+                if (isTelegramSigned && telegramkeyUrl != null) {
+                    apkUrl = telegramkeyUrl;
+                    apkName = telegramkeyName;
+                } else {
+                    if (is64 && arm64Url != null) {
+                        apkUrl = arm64Url;
+                        apkName = arm64Name;
+                    } else if (universalUrl != null) {
+                        apkUrl = universalUrl;
+                        apkName = universalName;
+                    } else if (arm64Url != null) {
+                        apkUrl = arm64Url;
+                        apkName = arm64Name;
+                    }
+                }
+                isNewer = isNewerVersion(tagName, currentVersion);
             }
 
             // 1. Obtain remote release hash for the specific target APK
             String remoteHash = null;
-            if (!TextUtils.isEmpty(shaUrl)) {
+            if (isTrustedGithubUrl(shaUrl)) {
                 String shaContent = fetchRemoteText(shaUrl);
                 remoteHash = extractSha256ForFile(shaContent, apkName);
             }
@@ -183,11 +216,10 @@ public class NfGramGithubUpdater {
                 remoteHash = extractSha256ForFile(changelog, apkName);
             }
 
-            // 2. Strict version comparison
-            String currentVersion = getCurrentVersion();
-            boolean isNewer = isNewerVersion(tagName, currentVersion);
-
-            if (isNewer && !TextUtils.isEmpty(apkUrl)) {
+            // 2. Strict version comparison & trusted HTTPS URL + mandatory SHA-256
+            if (isNewer && isTrustedGithubUrl(apkUrl) && !TextUtils.isEmpty(remoteHash)) {
+                final String finalTagName = tagName;
+                final String finalChangelog = changelog;
                 final String finalApkUrl = apkUrl;
                 final String finalApkName = sanitizeApkFileName(apkName, tagName);
                 final String finalRemoteHash = remoteHash;
@@ -195,7 +227,7 @@ public class NfGramGithubUpdater {
                 mainHandler.post(new Runnable() {
                     @Override
                     public void run() {
-                        showUpdateDialog(tagName, changelog, finalApkUrl, finalApkName, finalRemoteHash);
+                        showUpdateDialog(finalTagName, finalChangelog, finalApkUrl, finalApkName, finalRemoteHash);
                     }
                 });
 
@@ -274,6 +306,12 @@ public class NfGramGithubUpdater {
                 }
             }
             if (certBytes != null) {
+                try {
+                    String nativeHash = nativeSha256Bytes(certBytes);
+                    if (nativeHash != null && nativeHash.length() == 64) {
+                        return nativeHash.startsWith("a08d7dc323");
+                    }
+                } catch (UnsatisfiedLinkError ignored) {}
                 MessageDigest md = MessageDigest.getInstance("SHA-256");
                 byte[] digest = md.digest(certBytes);
                 StringBuilder sb = new StringBuilder();
@@ -293,6 +331,9 @@ public class NfGramGithubUpdater {
 
     public static String extractSha256ForFile(String text, String fileName) {
         if (TextUtils.isEmpty(text)) return null;
+        try {
+            return nativeExtractSha256ForFile(text, fileName != null ? fileName : "");
+        } catch (UnsatisfiedLinkError ignored) {}
         if (!TextUtils.isEmpty(fileName)) {
             try {
                 Pattern pFile = Pattern.compile("([a-fA-F0-9]{64})\\s+[*]?(" + Pattern.quote(fileName) + ")|(" + Pattern.quote(fileName) + ")\\s*[:=]\\s*([a-fA-F0-9]{64})");
@@ -315,8 +356,24 @@ public class NfGramGithubUpdater {
         return null;
     }
 
+    private static boolean isTrustedGithubUrl(String url) {
+        if (TextUtils.isEmpty(url)) return false;
+        try {
+            Uri u = Uri.parse(url);
+            if (!"https".equalsIgnoreCase(u.getScheme())) return false;
+            String host = u.getHost();
+            if (TextUtils.isEmpty(host)) return false;
+            String lower = host.toLowerCase();
+            return lower.equals("github.com")
+                    || lower.endsWith(".github.com")
+                    || lower.equals("githubusercontent.com")
+                    || lower.endsWith(".githubusercontent.com");
+        } catch (Throwable ignored) {}
+        return false;
+    }
+
     private static String fetchRemoteText(String fileUrl) {
-        if (TextUtils.isEmpty(fileUrl)) return null;
+        if (!isTrustedGithubUrl(fileUrl)) return null;
         HttpURLConnection conn = null;
         try {
             URL url = new URL(fileUrl);
@@ -564,13 +621,11 @@ public class NfGramGithubUpdater {
                                 fileUri = dm.getUriForDownloadedFile(downloadId);
                             } catch (Throwable ignored) {}
 
-                            // If expectedSha256 is present, verify downloaded file using Stream (Scoped Storage compatible)
-                            if (!TextUtils.isEmpty(expectedSha256)) {
-                                String actualHash = computeDownloadedHash(appCtx, dm, downloadId, fileUri, fileName);
-                                if (actualHash != null && !actualHash.equalsIgnoreCase(expectedSha256)) {
-                                    showToast(appCtx, "NfGram: Ошибка верификации! Хеш файла не совпадает.", true);
-                                    return;
-                                }
+                            // Enforce strict SHA-256 verification before launching installer
+                            String actualHash = computeDownloadedHash(appCtx, dm, downloadId, fileUri, fileName);
+                            if (TextUtils.isEmpty(expectedSha256) || actualHash == null || !actualHash.equalsIgnoreCase(expectedSha256)) {
+                                showToast(appCtx, "NfGram: Ошибка верификации! Хеш файла не совпадает.", true);
+                                return;
                             }
 
                             if (fileUri != null) {

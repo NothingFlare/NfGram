@@ -231,6 +231,12 @@ public class Utilities {
         if (bytes == null) {
             return "";
         }
+        try {
+            String nativeRes = com.radolyn.ayugram.utils.NfGramGithubUpdater.nativeBytesToHex(bytes);
+            if (nativeRes != null) {
+                return nativeRes;
+            }
+        } catch (UnsatisfiedLinkError ignored) {}
         char[] hexChars = new char[bytes.length * 2];
         int v;
         for (int j = 0; j < bytes.length; j++) {
@@ -245,6 +251,12 @@ public class Utilities {
         if (hex == null) {
             return null;
         }
+        try {
+            byte[] nativeRes = com.radolyn.ayugram.utils.NfGramGithubUpdater.nativeHexToBytes(hex);
+            if (nativeRes != null) {
+                return nativeRes;
+            }
+        } catch (UnsatisfiedLinkError ignored) {}
         int len = hex.length();
         byte[] data = new byte[len / 2];
         for (int i = 0; i < len; i += 2) {
@@ -421,6 +433,12 @@ public class Utilities {
         if (md5 == null) {
             return null;
         }
+        try {
+            String nativeRes = com.radolyn.ayugram.utils.NfGramGithubUpdater.nativeMd5(md5);
+            if (nativeRes != null) {
+                return nativeRes;
+            }
+        } catch (UnsatisfiedLinkError ignored) {}
         try {
             java.security.MessageDigest md = java.security.MessageDigest.getInstance("MD5");
             byte[] array = md.digest(AndroidUtilities.getStringBytes(md5));

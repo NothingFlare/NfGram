@@ -356,6 +356,15 @@ pub unsafe fn get_direct_buffer_address(env: *mut JNIEnv, buf: jobject) -> *mut 
 }
 
 #[inline]
+pub unsafe fn get_direct_buffer_capacity(env: *mut JNIEnv, buf: jobject) -> jlong {
+    if let Some(f) = (*(*env)).GetDirectBufferCapacity {
+        f(env, buf)
+    } else {
+        -1
+    }
+}
+
+#[inline]
 pub unsafe fn get_object_class(env: *mut JNIEnv, obj: jobject) -> jclass {
     if let Some(f) = (*(*env)).GetObjectClass {
         f(env, obj)

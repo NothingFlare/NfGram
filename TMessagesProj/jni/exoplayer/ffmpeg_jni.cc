@@ -320,28 +320,34 @@ int decodePacket(AVCodecContext *context, AVPacket *packet,
     int inSampleSize = av_get_bytes_per_sample(sampleFormat);
     int outSampleSize = av_get_bytes_per_sample(context->request_sample_fmt);
     int outSamples = swr_get_out_samples(resampleContext, sampleCount);
-    int bufferOutSize = outSampleSize * channelCount * outSamples;
-    if (outSize + bufferOutSize > outputSize) {
-      LOGE("Output buffer size (%d) too small for output data (%d).",
-           outputSize, outSize + bufferOutSize);
+    if (outSampleSize <= 0 || channelCount <= 0 || outSamples < 0) {
       av_frame_free(&frame);
       return AUDIO_DECODER_ERROR_INVALID_DATA;
     }
-    result = swr_convert(resampleContext, &outputBuffer, bufferOutSize,
+    int64_t bufferOutSize64 = (int64_t)outSampleSize * channelCount * outSamples;
+    if (bufferOutSize64 > (int64_t)(outputSize - outSize)) {
+      LOGE("Output buffer size (%d) too small for output data (%lld).",
+           outputSize, (long long)(outSize + bufferOutSize64));
+      av_frame_free(&frame);
+      return AUDIO_DECODER_ERROR_INVALID_DATA;
+    }
+    int bufferOutSize = (int)bufferOutSize64;
+    result = swr_convert(resampleContext, &outputBuffer, outSamples,
                          (const uint8_t **)frame->data, frame->nb_samples);
     av_frame_free(&frame);
     if (result < 0) {
       logError("swr_convert", result);
       return AUDIO_DECODER_ERROR_INVALID_DATA;
     }
+    int actualBytes = result * outSampleSize * channelCount;
     int available = swr_get_out_samples(resampleContext, 0);
     if (available != 0) {
       LOGE("Expected no samples remaining after resampling, but found %d.",
            available);
       return AUDIO_DECODER_ERROR_INVALID_DATA;
     }
-    outputBuffer += bufferOutSize;
-    outSize += bufferOutSize;
+    outputBuffer += actualBytes;
+    outSize += actualBytes;
   }
   return outSize;
 }

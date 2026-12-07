@@ -140,6 +140,11 @@ code_ram = bytearray(bytes.fromhex('71 10 43 df 00 00 0e 00')) # invoke-static {
 while len(code_ram) < 38:
     code_ram.extend(b"\x00\x00")
 
+# Keep background MTProto sync active when minimized so messages update in background (no "Updating..." on resume)
+assert dex1[0x338d94 : 0x338d9a] == bytes.fromhex('71 10 06 e0 05 00')
+dex1[0x338d94 : 0x338d9a] = bytes.fromhex('00 00 00 00 00 00') # NOP ConnectionsManager.native_pauseNetwork
+print("Applied Background Live Sync patch (native_pauseNetwork suppressed) in classes.dex")
+
 assert len(code_ram) == 38
 dex1[0x338d3a : 0x338d3a + 38] = code_ram
 dex1[0x338d9a : 0x338d9c] = bytes.fromhex('28 d0') # goto -48 code units to 0x338d3a
@@ -214,6 +219,16 @@ print("Applied Battery patch 5: robust, crash-proof LiteMode.loadPreference")
 
 # Notification Delivery Fix: Keep ApplicationLoader.startPushService active so background push sync doesn't stall until app wakeup
 assert dex1[0x291e12 : 0x291e16] == bytes.fromhex("38 00 2f 00")
+
+# UI Smoothness Patch 1: Bump RecyclerView$Recycler mRequestedCacheMax & mViewCacheMax (2 -> 7)
+assert dex1[0x1d129c : 0x1d12a2] == bytes.fromhex("12 22 59 12 de 08")
+dex1[0x1d129c : 0x1d129e] = bytes.fromhex("12 72")
+print("Applied RecyclerView view cache boost (2 -> 7) in classes.dex")
+
+# UI Smoothness Patch 2: Compute screenRefreshTime from screenMaxRefreshRate (90/120/144Hz)
+assert dex1[0x28dba8 : 0x28dbb0] == bytes.fromhex("60 02 e0 2d 15 03 7a 44")
+dex1[0x28dba8 : 0x28dbac] = bytes.fromhex("60 02 df 2d")
+print("Applied screenMaxRefreshRate frame-time lock in classes.dex")
 
 # Notification Batch Fix: Remove 7-dialog cap in NotificationsController.showExtraNotifications (34 20 17 00 -> 28 17 00 00)
 assert dex1[0x320e3c : 0x320e42] == bytes.fromhex("12 72 34 20 17 00")
@@ -463,6 +478,13 @@ dex7[0x5df8e0 : 0x5df8e6] = bytes.fromhex("14 06 71 cc 2e ff")
 assert dex7[0x5df8f4 : 0x5df8f4 + 4] == bytes.fromhex("60 02 dd 04")
 dex7[0x5df8f4 : 0x5df8f4 + 38] = b"\x00" * 38
 print("Applied SettingsActivity single emerald green NfGram button in classes7.dex")
+
+# UI Smoothness Patch 3: Always pause heavy animations (Lottie/GIF) during ChatActivity scroll & resume on IDLE
+assert dex7[0x34637e : 0x34638a] == bytes.fromhex("71 00 b9 13 00 00 0a 0c 39 0c 11 00")
+dex7[0x346386 : 0x34638a] = bytes.fromhex("00 00 00 00")
+assert dex7[0x346540 : 0x34654c] == bytes.fromhex("71 00 b9 13 00 00 0a 0c 39 0c 11 00")
+dex7[0x346548 : 0x34654c] = bytes.fromhex("00 00 00 00")
+print("Applied ChatActivity scroll heavy-animation pause/resume patch in classes7.dex")
 
 dex7[12:32] = hashlib.sha1(dex7[32:]).digest()
 dex7[8:12] = struct.pack("<I", zlib.adler32(dex7[12:]) & 0xFFFFFFFF)

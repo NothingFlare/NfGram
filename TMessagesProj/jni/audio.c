@@ -714,7 +714,9 @@ JNIEXPORT jint Java_org_telegram_messenger_MediaController_isOpusFile(JNIEnv *en
 static inline void set_bits(uint8_t *bytes, int32_t bitOffset, int32_t value) {
     bytes += bitOffset / 8;
     bitOffset %= 8;
-    *((int32_t *) bytes) |= (value << bitOffset);
+    uint32_t v = ((uint32_t) value) << bitOffset;
+    bytes[0] |= (uint8_t) (v & 0xFF);
+    bytes[1] |= (uint8_t) ((v >> 8) & 0xFF);
 }
 
 JNIEXPORT jbyteArray Java_org_telegram_messenger_MediaController_getWaveform2(JNIEnv *env, jclass class, jshortArray array, jint length) {
@@ -849,6 +851,7 @@ JNIEXPORT jbyteArray Java_org_telegram_messenger_MediaController_getWaveform(JNI
             }
 
             (*env)->SetByteArrayRegion(env, result, 0, bitstreamLength, (jbyte *) bytes);
+            free(bytes);
         }
         free(samples);
     }
@@ -861,28 +864,34 @@ JNIEXPORT jbyteArray Java_org_telegram_messenger_MediaController_getWaveform(JNI
 }
 
 JNIEXPORT void JNICALL Java_org_telegram_ui_Stories_recorder_FfmpegAudioWaveformLoader_init(JNIEnv *env, jobject obj, jstring pathJStr, jint count) {
+    if (pathJStr == NULL || count <= 0) {
+        return;
+    }
     const char *path = (*env)->GetStringUTFChars(env, pathJStr, 0);
+    if (path == NULL) {
+        return;
+    }
 
     // Initialize FFmpeg components
     av_register_all();
 
     AVFormatContext *formatContext = avformat_alloc_context();
     if (!formatContext) {
-        // Handle error
+        (*env)->ReleaseStringUTFChars(env, pathJStr, path);
         return;
     }
 
     int res;
     if ((res = avformat_open_input(&formatContext, path, NULL, NULL)) != 0) {
         LOGD("avformat_open_input error %s", av_err2str(res));
-        // Handle error
         avformat_free_context(formatContext);
+        (*env)->ReleaseStringUTFChars(env, pathJStr, path);
         return;
     }
 
     if (avformat_find_stream_info(formatContext, NULL) < 0) {
-        // Handle error
         avformat_close_input(&formatContext);
+        (*env)->ReleaseStringUTFChars(env, pathJStr, path);
         return;
     }
 
@@ -890,21 +899,27 @@ JNIEXPORT void JNICALL Java_org_telegram_ui_Stories_recorder_FfmpegAudioWaveform
     int audioStreamIndex = av_find_best_stream(formatContext, AVMEDIA_TYPE_AUDIO, -1, -1, &codec, 0);
     if (audioStreamIndex < 0) {
         LOGD("av_find_best_stream error %s", av_err2str(audioStreamIndex));
-        // Handle error
         avformat_close_input(&formatContext);
+        (*env)->ReleaseStringUTFChars(env, pathJStr, path);
         return;
     }
 
     AVCodecContext *codecContext = avcodec_alloc_context3(codec);
+    if (!codecContext) {
+        avformat_close_input(&formatContext);
+        (*env)->ReleaseStringUTFChars(env, pathJStr, path);
+        return;
+    }
     avcodec_parameters_to_context(codecContext, formatContext->streams[audioStreamIndex]->codecpar);
+    codecContext->request_sample_fmt = AV_SAMPLE_FMT_S16;
 
     int64_t duration_in_microseconds = formatContext->duration;
     double duration_in_seconds = (double)duration_in_microseconds / AV_TIME_BASE;
 
     if (avcodec_open2(codecContext, codec, NULL) < 0) {
-        // Handle error
         avcodec_free_context(&codecContext);
         avformat_close_input(&formatContext);
+        (*env)->ReleaseStringUTFChars(env, pathJStr, path);
         return;
     }
 
@@ -917,7 +932,7 @@ JNIEXPORT void JNICALL Java_org_telegram_ui_Stories_recorder_FfmpegAudioWaveform
 
     int sampleRate = codecContext->sample_rate;  // Sample rate from FFmpeg's codec context
     int skip = 4;
-    int barWidth = (int) round((double) duration_in_seconds * sampleRate / count / (1 + skip)); // Assuming you have 'duration' and 'count' defined somewhere
+    int barWidth = MAX(1, (int) round((double) duration_in_seconds * sampleRate / count / (1 + skip)));
 
     short peak = 0;
     int currentCount = 0;
@@ -939,6 +954,9 @@ JNIEXPORT void JNICALL Java_org_telegram_ui_Stories_recorder_FfmpegAudioWaveform
                     break;
                 }
 
+                if (frame->data[0] == NULL || (frame->format != AV_SAMPLE_FMT_S16 && frame->format != AV_SAMPLE_FMT_S16P)) {
+                    continue;
+                }
                 int16_t* samples = (int16_t*) frame->data[0];
                 for (int i = 0; i < frame->nb_samples; i++) {
                     short value = samples[i];  // Read the 16-bit PCM sample
@@ -1075,6 +1093,9 @@ void nfgram_ffmpeg_waveform_init(JNIEnv *env, jobject obj, const char *path, jin
                     break;
                 }
 
+                if (frame->data[0] == NULL || (frame->format != AV_SAMPLE_FMT_S16 && frame->format != AV_SAMPLE_FMT_S16P)) {
+                    continue;
+                }
                 int16_t* samples = (int16_t*) frame->data[0];
                 for (int i = 0; i < frame->nb_samples; i++) {
                     short value = samples[i];
