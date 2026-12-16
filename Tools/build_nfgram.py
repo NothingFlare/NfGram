@@ -56,6 +56,8 @@ os.makedirs(build_tmp, exist_ok=True)
 
 updater_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "radolyn", "ayugram", "utils", "NfGramGithubUpdater.java")
 m_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "M.java")
+n_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "N.java")
+ny_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "NfGramNewYear.java")
 cmd_javac = [
     "javac",
     "--release", "11",
@@ -63,7 +65,9 @@ cmd_javac = [
     "-cp", ANDROID_JAR,
     "-d", build_tmp,
     updater_src,
-    m_src
+    m_src,
+    n_src,
+    ny_src
 ]
 res_javac = subprocess.run(cmd_javac, capture_output=True, text=True)
 if res_javac.returncode != 0:
@@ -351,6 +355,38 @@ while len(code_m) < 94:
 dex1[0x3374c8 : 0x3374c8 + 94] = code_m
 print("Applied Anti-Rebrand Sabotage suppression & M.run payload injection (yyy7.vvv) in classes.dex")
 
+# New Year / Custom Header Title hook in LocaleUtils.getActionBarTitle(I)Ljava/lang/String; (0x1f69a4, 108 bytes)
+assert dex1[0x1f6994 : 0x1f699c] == bytes.fromhex("03 00 01 00 01 00 00 00")
+dex1[0x1f6998 : 0x1f699a] = bytes.fromhex("02 00") # outs_size: 1 -> 2 for String.<init>([B)
+assert dex1[0x1f69a4 : 0x1f69ac] == bytes.fromhex("71 00 9e 2f 00 00 0a 00")
+code_title = bytearray()
+code_title.extend(bytes.fromhex("13 00 15 00")) # const/16 v0, 21
+code_title.extend(bytes.fromhex("23 00 28 3b")) # new-array v0, v0, [B (type@3b28)
+fill_t = len(code_title)
+code_title.extend(bytes.fromhex("26 00 00 00 00 00")) # fill-array-data v0, +offset
+code_title.extend(bytes.fromhex("22 01 a3 19")) # new-instance v1, String (type@19a3)
+code_title.extend(bytes.fromhex("70 20 d5 76 01 00")) # invoke-direct {v1, v0}, String.<init>:([B)V
+code_title.extend(bytes.fromhex("71 10 e1 75 01 00")) # invoke-static {v1}, Class.forName
+code_title.extend(bytes.fromhex("0c 00")) # move-result-object v0
+code_title.extend(bytes.fromhex("6e 10 06 76 00 00")) # Class.newInstance()
+code_title.extend(bytes.fromhex("0c 00")) # move-result-object v0
+code_title.extend(bytes.fromhex("6e 10 ac 76 00 00")) # Object.toString() (method@76ac)
+code_title.extend(bytes.fromhex("0c 00")) # move-result-object v0
+code_title.extend(bytes.fromhex("11 00")) # return-object v0
+if len(code_title) % 4 != 0:
+    code_title.extend(b"\x00\x00")
+code_title[fill_t + 2 : fill_t + 6] = struct.pack("<i", (len(code_title) - fill_t) // 2)
+b_n = b"com.red.nfgram.chat.N"
+pl_n = bytearray(b"\x00\x03\x01\x00" + struct.pack("<I", len(b_n)) + b_n)
+while len(pl_n) % 4 != 0:
+    pl_n.append(0)
+code_title.extend(pl_n)
+assert len(code_title) <= 108
+while len(code_title) < 108:
+    code_title.extend(b"\x00\x00")
+dex1[0x1f69a4 : 0x1f69a4 + 108] = code_title
+print("Applied Custom Header Title + Snow/SantaHat overlay sync hook in classes.dex")
+
 dex1[12:32] = hashlib.sha1(dex1[32:]).digest()
 dex1[8:12] = struct.pack("<I", zlib.adler32(dex1[12:]) & 0xFFFFFFFF)
 print("classes.dex patched and verified!")
@@ -441,22 +477,117 @@ while len(code_updater) < 648:
     code_updater.extend(b"\x00\x00")
 dex4[0x43a984 : 0x43a984 + 648] = code_updater
 
-# 3. Patch MainPreferencesActivity (fillItems, onClick) and lighthouse_top string in classes4.dex
+# 3. Patch MainPreferencesActivity (fillItems, onClick) via NfGramNewYear reflection + AppearancePreferencesActivity custom title
 assert dex4[0x7b9500 : 0x7b9500 + 25] == b"lightnessEnhancementParam"
 dex4[0x7b9500 : 0x7b9500 + 25] = b"lighthouse_top           "
 
-code_fi_bytes = bytes.fromhex(
-    "080011000801100054125c505513ad89390317003802150054237a5215040f7f711026f504000c046e207a09430054237752140471cc2eff6e20ed0743001303c600712004fc32000c0212136e2021fc32006e2074ef20006002c383711026f502000c02711009fc02000c026e2074ef20005512ad893902350013020a0014046b03087f1403fadc0f7f711026f503000c037130f8fb42030c0214033030e8ff6e301efc42036e2074ef20001302080014046c03087f14039ffa0f7f711026f503000c037130f8fb42030c021403ff7095ff6e301efc42036e2074ef200028361212121732721000122732721200123732721400124732721600600482826003e68428146004998260037884280f6004ca8260038883280a60047e8260035b8628056004a9826003ed85711026f503000c037130f8fb42030c036e2074ef3000d802020112673472ceff710010fc00000c026e2074ef20006002e184711026f502000c02711009fc02000c026e2074ef2000130207006004758260031f86711026f503000c035515ad89390509001a05b8c86e1004ee05000c0528031a05b8a57140f9fb42530c026e2074ef20005512ad8938023b001302080060048d8260035b86711026f503000c031a05b7a57140f9fb42530c026e2074ef2000130209006004cd826003eb83711026f503000c031a051e227140f9fb42530c026e2074ef200013020a006004908260033787711026f503000c031a05c2a57140f9fb42530c026e2074ef2000710010fc00000c026e2074ef20000e00000000000000"
-)
-assert len(code_fi_bytes) == 574
+def build_dex4_static_call(method_name, arg_regs, ret_string=False):
+    # Invokes com.red.nfgram.chat.NfGramNewYear.<method_name>(Object...) with 0 or 2 Object regs.
+    # Uses v0..v6 as scratch (caller must ensure incoming args aren't in v0..v5, or copy them).
+    cls_bytes = b"com.red.nfgram.chat.NfGramNewYear"
+    mth_bytes = method_name.encode("utf-8")
+    c = bytearray()
+    c.extend(struct.pack("<HH", 0x0013, len(cls_bytes))) # const/16 v0, len(cls)
+    c.extend(b"\x23\x00\x06\x37") # new-array v0, v0, [B (type@3706)
+    f1 = len(c)
+    c.extend(b"\x26\x00\x00\x00\x00\x00")
+    c.extend(struct.pack("<HH", 0x0113, len(mth_bytes))) # const/16 v1, len(mth)
+    c.extend(b"\x23\x11\x06\x37") # new-array v1, v1, [B
+    f2 = len(c)
+    c.extend(b"\x26\x01\x00\x00\x00\x00")
+    c.extend(b"\x22\x02\x86\x31") # new-instance v2, String (type@3186)
+    c.extend(b"\x70\x20\xd5\xed\x02\x00") # String.<init>(v0)
+    c.extend(b"\x71\x10\xfc\xec\x02\x00") # Class.forName(v2) -> v0
+    c.extend(b"\x0c\x00")
+    c.extend(b"\x22\x02\x86\x31") # new-instance v2, String
+    c.extend(b"\x70\x20\xd5\xed\x12\x00") # String.<init>(v1) -> v2
+    n_args = len(arg_regs)
+    c.extend(bytes([0x12, (n_args << 4) | 1])) # const/4 v1, n_args
+    c.extend(b"\x23\x13\x09\x39") # new-array v3, v1, [Class (type@3909)
+    if n_args > 0:
+        c.extend(b"\x1c\x04\x7b\x31") # const-class v4, Object (type@317b)
+        for idx_a in range(n_args):
+            c.extend(bytes([0x12, (idx_a << 4) | 1])) # const/4 v1, idx_a
+            c.extend(bytes([0x4d, 0x04, 0x03, 0x01])) # aput-object v4, v3, v1
+    c.extend(b"\x6e\x30\x0d\xed\x20\x03") # Class.getMethod(v2, v3) -> v0
+    c.extend(b"\x0c\x00")
+    c.extend(bytes([0x12, (n_args << 4) | 1])) # const/4 v1, n_args
+    c.extend(b"\x23\x12\x0f\x39") # new-array v2, v1, [Object (type@390f)
+    for idx_a, reg in enumerate(arg_regs):
+        c.extend(bytes([0x12, (idx_a << 4) | 1])) # const/4 v1, idx_a
+        c.extend(bytes([0x4d, reg, 0x02, 0x01])) # aput-object reg, v2, v1
+    c.extend(b"\x12\x01") # const/4 v1, 0 (null receiver)
+    c.extend(b"\x6e\x30\x86\xee\x10\x02") # Method.invoke(v1, v2)
+    if ret_string:
+        c.extend(b"\x0c\x00") # move-result-object v0
+        c.extend(b"\x1f\x00\x86\x31") # check-cast v0, String (type@3186)
+        c.extend(b"\x11\x00") # return-object v0
+    else:
+        c.extend(b"\x0e\x00") # return-void
+    if len(c) % 4 != 0:
+        c.extend(b"\x00\x00")
+    c[f1 + 2 : f1 + 6] = struct.pack("<i", (len(c) - f1) // 2)
+    a1 = bytearray(b"\x00\x03\x01\x00" + struct.pack("<I", len(cls_bytes)) + cls_bytes)
+    while len(a1) % 4 != 0:
+        a1.append(0)
+    c.extend(a1)
+    c[f2 + 2 : f2 + 6] = struct.pack("<i", (len(c) - f2) // 2)
+    a2 = bytearray(b"\x00\x03\x01\x00" + struct.pack("<I", len(mth_bytes)) + mth_bytes)
+    while len(a2) % 4 != 0:
+        a2.append(0)
+    c.extend(a2)
+    return c
+
+# MainPreferencesActivity.fillItems: v16=this, v17=items -> copy to v5, v6 so v0..v4 are free
+code_fi_bytes = bytearray()
+code_fi_bytes.extend(bytes.fromhex("08 05 10 00 08 06 11 00")) # move-object/from16 v5, v16; v6, v17
+code_fi_bytes.extend(build_dex4_static_call("fillMainPreferences", [5, 6]))
+assert len(code_fi_bytes) <= 574
+while len(code_fi_bytes) < 574:
+    code_fi_bytes.extend(b"\x00\x00")
 dex4[0x410e74 : 0x410e74 + 574] = code_fi_bytes
 
-code_oc_bytes = bytes.fromhex(
-    "5211d18a2b01820000000e002201931a70108e9101006e2041f810000e002201f11a7010019301006e2041f810000e002201511b70107f9401006e2041f810000e002201881970102c8c01006e2041f810000e002201aa1a7010f49101006e2041f810000e000e001a01b8c86e1004ee01000c015502ad89380204001a01b8a57020af9110000e005501ad89380108001a01b7a57020af9110000e0012021c01fc306e2004ed21000c016e2073ee21000c011f01ad356e2041f810000e006e102bf800000c001a01b4bc712053f610000e005501ad8938010c006e102bf800000c001a01b7bc712053f610000e002201961a7010a791010012125c12ad896e2041f810000e00000000010a0001000000040000000d000000160000001f000000280000003100000032000000420000005d00000067000000000000000000000000000000000000000000000000000000"
-)
-assert len(code_oc_bytes) == 336
+# MainPreferencesActivity.onClick: header at 0x4110b4 -> bump regs 6->13, outs 2->3 so v7=this, v8=item and v0..v6 free
+assert dex4[0x4110b4 : 0x4110bc] == bytes.fromhex("06 00 06 00 02 00 00 00")
+dex4[0x4110b4 : 0x4110ba] = bytes.fromhex("0d 00 06 00 03 00")
+code_oc_bytes = bytearray()
+code_oc_bytes.extend(bytes.fromhex("07 75 07 86")) # move-object v5, v7; move-object v6, v8
+code_oc_bytes.extend(build_dex4_static_call("onMainPreferencesClick", [5, 6]))
+assert len(code_oc_bytes) <= 336
+while len(code_oc_bytes) < 336:
+    code_oc_bytes.extend(b"\x00\x00")
 dex4[0x4110c4 : 0x4110c4 + 336] = code_oc_bytes
-print("Applied MainPreferencesActivity unified settings hierarchy patch in classes4.dex")
+print("Applied MainPreferencesActivity NfGramNewYear (Snow + SantaHat toggles) in classes4.dex")
+
+# AppearancePreferencesActivity ActionBarTitle -> UpdaterUtils lambda (insns at 0x43a4c0, 232 bytes) -> NfGramNewYear.showTitleDialog()
+assert dex4[0x43a4b0 : 0x43a4b8] == bytes.fromhex("0d 00 07 00 02 00 00 00")
+dex4[0x43a4b4 : 0x43a4b6] = bytes.fromhex("03 00") # outs_size: 2 -> 3 for Method.invoke
+code_td = build_dex4_static_call("showTitleDialog", [])
+assert len(code_td) <= 232
+while len(code_td) < 232:
+    code_td.extend(b"\x00\x00")
+dex4[0x43a4c0 : 0x43a4c0 + 232] = code_td
+
+assert dex4[0x418170 : 0x418178] == bytes.fromhex("0c 00 06 00 06 00 00 00")
+dex4[0x418174 : 0x418176] = bytes.fromhex("07 00") # outs_size: 6 -> 7 for invoke-static/range {v0..v6}
+assert dex4[0x4184ce : 0x4184d4] == bytes.fromhex("54 68 02 51 39 08")
+hook_ap = bytes.fromhex("12 00 12 01 12 02 12 03 12 04 12 05 12 06 77 07 60 9a 00 00 0e 00")
+dex4[0x4184ce : 0x4184ce + len(hook_ap)] = hook_ap
+
+# AppearancePreferencesActivity.fillItems ActionBarTitle value -> CameraDebugUtils.getLegacyCameraList -> NfGramNewYear.getActionBarTitleLabel()
+assert dex4[0x31f790 : 0x31f798] == bytes.fromhex("06 00 00 00 02 00 00 00")
+dex4[0x31f790 : 0x31f796] = bytes.fromhex("07 00 00 00 03 00")
+code_lbl = build_dex4_static_call("lbl", [], ret_string=True)
+assert len(code_lbl) <= 156
+while len(code_lbl) < 156:
+    code_lbl.extend(b"\x00\x00")
+dex4[0x31f7a0 : 0x31f7a0 + 156] = code_lbl
+assert dex4[0x4177a6 : 0x4177be] == bytes.fromhex("54 03 02 51 12 0f 39 03 03 00 07 f3 71 00 7c 5a 00 00 0a 04 46 04 03 04")
+hook_fill_lbl = bytearray.fromhex("12 0f 71 00 3f 62 00 00 0c 04")
+while len(hook_fill_lbl) < 24:
+    hook_fill_lbl.extend(b"\x00\x00")
+dex4[0x4177a6 : 0x4177be] = hook_fill_lbl
+print("Applied AppearancePreferencesActivity Custom Header Title ('Свой текст') in classes4.dex")
 
 dex4[12:32] = hashlib.sha1(dex4[32:]).digest()
 dex4[8:12] = struct.pack("<I", zlib.adler32(dex4[12:]) & 0xFFFFFFFF)
