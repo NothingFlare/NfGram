@@ -63,6 +63,9 @@ public class NfGramGithubUpdater {
     public static native byte[] nativeHexToBytes(String hex);
     private static native String nativeParseReleaseJson(String json, boolean isTelegramSigned, boolean is64Bit, String currentVersion);
     private static native String nativeExtractSha256ForFile(String text, String fileName);
+    private static native boolean nativeIsTrustedGithubUrl(String url);
+    private static native String nativeSanitizeApkFileName(String apkName, String tagName);
+    public static native byte[] nativeGzipDecompress(byte[] input, int maxOut);
 
     public static void checkUpdates(final Object callback) {
         if (!isChecking.compareAndSet(false, true)) {
@@ -359,6 +362,9 @@ public class NfGramGithubUpdater {
     private static boolean isTrustedGithubUrl(String url) {
         if (TextUtils.isEmpty(url)) return false;
         try {
+            return nativeIsTrustedGithubUrl(url);
+        } catch (UnsatisfiedLinkError ignored) {}
+        try {
             Uri u = Uri.parse(url);
             if (!"https".equalsIgnoreCase(u.getScheme())) return false;
             String host = u.getHost();
@@ -402,6 +408,10 @@ public class NfGramGithubUpdater {
     }
 
     private static String sanitizeApkFileName(String apkName, String tagName) {
+        try {
+            String nativeRes = nativeSanitizeApkFileName(apkName, tagName);
+            if (!TextUtils.isEmpty(nativeRes)) return nativeRes;
+        } catch (UnsatisfiedLinkError ignored) {}
         String name = TextUtils.isEmpty(apkName) ? ("NfGram-" + tagName + ".apk") : apkName;
         name = name.replace('\\', '/');
         int lastSlash = name.lastIndexOf('/');

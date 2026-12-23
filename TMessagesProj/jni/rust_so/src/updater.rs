@@ -429,9 +429,104 @@ pub fn extract_sha256_for_file(text: &str, file_name: Option<&str>) -> Option<St
     None
 }
 
+/// Strictly validates that `url` is an HTTPS URL pointing to `github.com` or
+/// `githubusercontent.com` (or their subdomains), rejecting userinfo, backslashes,
+/// and non-default ports.
+pub fn is_trusted_github_url(url: &str) -> bool {
+    let s = url.trim();
+    if s.is_empty() || s.contains('\\') || s.chars().any(|c| c.is_control()) {
+        return false;
+    }
+    let Some(rest) = s
+        .strip_prefix("https://")
+        .or_else(|| s.strip_prefix("HTTPS://"))
+        .or_else(|| {
+            if s.len() > 8 && s[..8].eq_ignore_ascii_case("https://") {
+                Some(&s[8..])
+            } else {
+                None
+            }
+        })
+    else {
+        return false;
+    };
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+    if authority.is_empty() || authority.contains('@') {
+        return false;
+    }
+    let host = match authority.split_once(':') {
+        Some((h, port)) => {
+            if port != "443" {
+                return false;
+            }
+            h
+        }
+        None => authority,
+    };
+    let lower = host.to_ascii_lowercase();
+    lower == "github.com"
+        || lower.ends_with(".github.com")
+        || lower == "githubusercontent.com"
+        || lower.ends_with(".githubusercontent.com")
+}
+
+/// Strips directory components, replaces unsafe characters with `_`, and ensures `.apk` suffix.
+pub fn sanitize_apk_filename(apk_name: Option<&str>, tag_name: Option<&str>) -> String {
+    let fallback;
+    let raw = match apk_name.filter(|s| !s.is_empty()) {
+        Some(n) => n,
+        None => {
+            fallback = format!("NfGram-{}.apk", tag_name.unwrap_or("update"));
+            &fallback
+        }
+    };
+    let base = raw.rsplit(['/', '\\']).next().unwrap_or(raw);
+    let mut out = String::with_capacity(base.len() + 4);
+    for ch in base.chars() {
+        if ch.is_ascii_alphanumeric() || matches!(ch, '.' | '_' | '-') {
+            out.push(ch);
+        } else {
+            out.push('_');
+        }
+    }
+    if !out.to_ascii_lowercase().ends_with(".apk") {
+        out.push_str(".apk");
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn validates_trusted_github_urls_strictly() {
+        assert!(is_trusted_github_url("https://github.com/NothingFlare/NfGram/releases"));
+        assert!(is_trusted_github_url("https://api.github.com/repos/NothingFlare/NfGram"));
+        assert!(is_trusted_github_url("https://objects.githubusercontent.com/file.apk"));
+        assert!(is_trusted_github_url("https://github.com:443/a/b"));
+        assert!(!is_trusted_github_url("http://github.com/NothingFlare/NfGram"));
+        assert!(!is_trusted_github_url("https://evilgithub.com/a.apk"));
+        assert!(!is_trusted_github_url("https://github.com@evil.com/a.apk"));
+        assert!(!is_trusted_github_url("https://github.com\\@evil.com/a.apk"));
+        assert!(!is_trusted_github_url("https://github.com:8443/a.apk"));
+    }
+
+    #[test]
+    fn sanitizes_apk_filenames() {
+        assert_eq!(
+            sanitize_apk_filename(Some("../../evil/NfGram 13.1.1.apk"), Some("v13.1.1")),
+            "NfGram_13.1.1.apk"
+        );
+        assert_eq!(
+            sanitize_apk_filename(Some(r"foo\bar\app"), Some("v1.0")),
+            "app.apk"
+        );
+        assert_eq!(
+            sanitize_apk_filename(None, Some("v13.2.0")),
+            "NfGram-v13.2.0.apk"
+        );
+    }
 
     #[test]
     fn parses_github_release_json_and_picks_arm64() {

@@ -23,10 +23,14 @@ pub mod genann;
 pub mod secureid_ocr;
 
 pub mod crypto;
+pub mod dh_prime;
+pub mod emoji;
+pub mod gzip;
 pub mod hash_hex;
 pub mod image_kernels;
 pub mod opus_check;
 pub mod sha256;
+pub mod svg;
 pub mod updater;
 pub mod yuv;
 
@@ -1357,6 +1361,81 @@ pub unsafe extern "C" fn JNI_OnLoad(vm: *mut JavaVM, _reserved: *mut c_void) -> 
         CStr::from_bytes_with_nul_unchecked(b"org/telegram/messenger/Utilities\0"),
         &[
             (
+                CStr::from_bytes_with_nul_unchecked(b"MD5\0"),
+                CStr::from_bytes_with_nul_unchecked(b"(Ljava/lang/String;)Ljava/lang/String;\0"),
+                rust_utilities_md5 as *mut c_void,
+            ),
+            (
+                CStr::from_bytes_with_nul_unchecked(b"SHA256\0"),
+                CStr::from_bytes_with_nul_unchecked(b"(Ljava/lang/String;)Ljava/lang/String;\0"),
+                rust_utilities_sha256_str as *mut c_void,
+            ),
+            (
+                CStr::from_bytes_with_nul_unchecked(b"bytesToHex\0"),
+                CStr::from_bytes_with_nul_unchecked(b"([B)Ljava/lang/String;\0"),
+                rust_bytes_to_hex as *mut c_void,
+            ),
+            (
+                CStr::from_bytes_with_nul_unchecked(b"hexToBytes\0"),
+                CStr::from_bytes_with_nul_unchecked(b"(Ljava/lang/String;)[B\0"),
+                rust_hex_to_bytes as *mut c_void,
+            ),
+            (
+                CStr::from_bytes_with_nul_unchecked(b"computeSHA1\0"),
+                CStr::from_bytes_with_nul_unchecked(b"([B)[B\0"),
+                rust_compute_sha1_bytes as *mut c_void,
+            ),
+            (
+                CStr::from_bytes_with_nul_unchecked(b"computeSHA1\0"),
+                CStr::from_bytes_with_nul_unchecked(b"([BII)[B\0"),
+                rust_compute_sha1_bytes_range as *mut c_void,
+            ),
+            (
+                CStr::from_bytes_with_nul_unchecked(b"computeSHA1\0"),
+                CStr::from_bytes_with_nul_unchecked(b"(Ljava/nio/ByteBuffer;)[B\0"),
+                rust_compute_sha1_bb as *mut c_void,
+            ),
+            (
+                CStr::from_bytes_with_nul_unchecked(b"computeSHA1\0"),
+                CStr::from_bytes_with_nul_unchecked(b"(Ljava/nio/ByteBuffer;II)[B\0"),
+                rust_compute_sha1_bb_range as *mut c_void,
+            ),
+            (
+                CStr::from_bytes_with_nul_unchecked(b"computeSHA256\0"),
+                CStr::from_bytes_with_nul_unchecked(b"([B)[B\0"),
+                rust_compute_sha256_bytes as *mut c_void,
+            ),
+            (
+                CStr::from_bytes_with_nul_unchecked(b"computeSHA256\0"),
+                CStr::from_bytes_with_nul_unchecked(b"([BIJ)[B\0"),
+                rust_compute_sha256_bytes_range as *mut c_void,
+            ),
+            (
+                CStr::from_bytes_with_nul_unchecked(b"computeSHA256\0"),
+                CStr::from_bytes_with_nul_unchecked(b"([[B)[B\0"),
+                rust_compute_sha256_varargs as *mut c_void,
+            ),
+            (
+                CStr::from_bytes_with_nul_unchecked(b"computeSHA256\0"),
+                CStr::from_bytes_with_nul_unchecked(b"([BIILjava/nio/ByteBuffer;II)[B\0"),
+                rust_compute_sha256_bytes_bb as *mut c_void,
+            ),
+            (
+                CStr::from_bytes_with_nul_unchecked(b"computeSHA512\0"),
+                CStr::from_bytes_with_nul_unchecked(b"([B)[B\0"),
+                rust_compute_sha512_1 as *mut c_void,
+            ),
+            (
+                CStr::from_bytes_with_nul_unchecked(b"computeSHA512\0"),
+                CStr::from_bytes_with_nul_unchecked(b"([B[B)[B\0"),
+                rust_compute_sha512_2 as *mut c_void,
+            ),
+            (
+                CStr::from_bytes_with_nul_unchecked(b"computeSHA512\0"),
+                CStr::from_bytes_with_nul_unchecked(b"([B[B[B)[B\0"),
+                rust_compute_sha512_3 as *mut c_void,
+            ),
+            (
                 CStr::from_bytes_with_nul_unchecked(b"stackBlurBitmap\0"),
                 CStr::from_bytes_with_nul_unchecked(b"(Landroid/graphics/Bitmap;I)V\0"),
                 rust_stack_blur_bitmap as *mut c_void,
@@ -1517,8 +1596,62 @@ pub unsafe extern "C" fn JNI_OnLoad(vm: *mut JavaVM, _reserved: *mut c_void) -> 
 
     try_register(
         env,
+        CStr::from_bytes_with_nul_unchecked(b"org/telegram/messenger/SvgHelper\0"),
+        &[
+            (
+                CStr::from_bytes_with_nul_unchecked(b"decompress\0"),
+                CStr::from_bytes_with_nul_unchecked(b"([B)Ljava/lang/String;\0"),
+                rust_svg_decompress as *mut c_void,
+            ),
+            (
+                CStr::from_bytes_with_nul_unchecked(b"doPath\0"),
+                CStr::from_bytes_with_nul_unchecked(b"(Ljava/lang/String;)Landroid/graphics/Path;\0"),
+                rust_svg_do_path as *mut c_void,
+            ),
+        ],
+    );
+
+    try_register(
+        env,
+        CStr::from_bytes_with_nul_unchecked(b"org/telegram/messenger/Emoji\0"),
+        &[(
+            CStr::from_bytes_with_nul_unchecked(b"fixEmoji\0"),
+            CStr::from_bytes_with_nul_unchecked(b"(Ljava/lang/String;)Ljava/lang/String;\0"),
+            rust_fix_emoji as *mut c_void,
+        )],
+    );
+
+    try_register(
+        env,
+        CStr::from_bytes_with_nul_unchecked(b"org/telegram/tgnet/ConnectionsManager\0"),
+        &[(
+            CStr::from_bytes_with_nul_unchecked(b"native_isGoodPrime\0"),
+            CStr::from_bytes_with_nul_unchecked(b"([BI)Z\0"),
+            rust_is_good_prime as *mut c_void,
+        )],
+    );
+
+    try_register(
+        env,
         CStr::from_bytes_with_nul_unchecked(b"com/radolyn/ayugram/utils/NfGramGithubUpdater\0"),
         &[
+            (
+                CStr::from_bytes_with_nul_unchecked(b"nativeIsTrustedGithubUrl\0"),
+                CStr::from_bytes_with_nul_unchecked(b"(Ljava/lang/String;)Z\0"),
+                rust_is_trusted_github_url as *mut c_void,
+            ),
+            (
+                CStr::from_bytes_with_nul_unchecked(b"nativeSanitizeApkFileName\0"),
+                CStr::from_bytes_with_nul_unchecked(
+                    b"(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;\0",
+                ),
+                rust_sanitize_apk_filename as *mut c_void,
+            ),
+            (
+                CStr::from_bytes_with_nul_unchecked(b"nativeGzipDecompress\0"),
+                CStr::from_bytes_with_nul_unchecked(b"([BI)[B\0"),
+                rust_gzip_decompress as *mut c_void,
+            ),
             (
                 CStr::from_bytes_with_nul_unchecked(b"nativeSha256File\0"),
                 CStr::from_bytes_with_nul_unchecked(b"(Ljava/lang/String;)Ljava/lang/String;\0"),
@@ -1814,4 +1947,789 @@ unsafe extern "C" fn rust_clean_cache_dir(
         .unwrap_or(0);
     let cutoff = now.saturating_sub(max_age_secs as u64);
     clean_stale_recursive(std::path::Path::new(p), cutoff) as jlong
+}
+
+// ---------------------------------------------------------------------------
+// Direct Rust replacements for Utilities hashes, SvgHelper, Emoji, DH & GZIP
+// ---------------------------------------------------------------------------
+
+#[cfg(not(test))]
+unsafe fn call_object_method_a(
+    env: *mut JNIEnv,
+    obj: jobject,
+    method: jni_abi::jmethodID,
+    args: &[jni_abi::jvalue],
+) -> jobject {
+    let fp: unsafe extern "C" fn(*mut JNIEnv, jobject, jni_abi::jmethodID, *const jni_abi::jvalue) -> jobject =
+        std::mem::transmute((*(*env))._call_methods[2]);
+    fp(env, obj, method, args.as_ptr())
+}
+
+#[cfg(not(test))]
+unsafe fn call_boolean_method_a(
+    env: *mut JNIEnv,
+    obj: jobject,
+    method: jni_abi::jmethodID,
+    args: &[jni_abi::jvalue],
+) -> jboolean {
+    let fp: unsafe extern "C" fn(*mut JNIEnv, jobject, jni_abi::jmethodID, *const jni_abi::jvalue) -> jboolean =
+        std::mem::transmute((*(*env))._call_methods[5]);
+    fp(env, obj, method, args.as_ptr())
+}
+
+#[cfg(not(test))]
+unsafe fn call_int_method_a(
+    env: *mut JNIEnv,
+    obj: jobject,
+    method: jni_abi::jmethodID,
+    args: &[jni_abi::jvalue],
+) -> jint {
+    let fp: unsafe extern "C" fn(*mut JNIEnv, jobject, jni_abi::jmethodID, *const jni_abi::jvalue) -> jint =
+        std::mem::transmute((*(*env))._call_methods[17]);
+    fp(env, obj, method, args.as_ptr())
+}
+
+#[cfg(not(test))]
+struct ByteBufferJni {
+    limit: jni_abi::jmethodID,
+    has_array: jni_abi::jmethodID,
+    array: jni_abi::jmethodID,
+    array_offset: jni_abi::jmethodID,
+}
+
+#[cfg(not(test))]
+unsafe impl Send for ByteBufferJni {}
+#[cfg(not(test))]
+unsafe impl Sync for ByteBufferJni {}
+
+#[cfg(not(test))]
+static BB_JNI: std::sync::OnceLock<ByteBufferJni> = std::sync::OnceLock::new();
+
+#[cfg(not(test))]
+unsafe fn get_bb_jni(env: *mut JNIEnv) -> Option<&'static ByteBufferJni> {
+    if let Some(c) = BB_JNI.get() {
+        return Some(c);
+    }
+    let cls = find_class(env, CStr::from_bytes_with_nul_unchecked(b"java/nio/ByteBuffer\0"));
+    if cls.is_null() || exception_check(env) {
+        exception_clear(env);
+        return None;
+    }
+    let limit = jni_abi::get_method_id(
+        env,
+        cls,
+        CStr::from_bytes_with_nul_unchecked(b"limit\0"),
+        CStr::from_bytes_with_nul_unchecked(b"()I\0"),
+    );
+    let has_array = jni_abi::get_method_id(
+        env,
+        cls,
+        CStr::from_bytes_with_nul_unchecked(b"hasArray\0"),
+        CStr::from_bytes_with_nul_unchecked(b"()Z\0"),
+    );
+    let array = jni_abi::get_method_id(
+        env,
+        cls,
+        CStr::from_bytes_with_nul_unchecked(b"array\0"),
+        CStr::from_bytes_with_nul_unchecked(b"()[B\0"),
+    );
+    let array_offset = jni_abi::get_method_id(
+        env,
+        cls,
+        CStr::from_bytes_with_nul_unchecked(b"arrayOffset\0"),
+        CStr::from_bytes_with_nul_unchecked(b"()I\0"),
+    );
+    delete_local_ref(env, cls);
+    if limit.is_null() || has_array.is_null() || array.is_null() || array_offset.is_null() {
+        exception_clear(env);
+        return None;
+    }
+    let _ = BB_JNI.set(ByteBufferJni {
+        limit,
+        has_array,
+        array,
+        array_offset,
+    });
+    BB_JNI.get()
+}
+
+/// Calls `f` with the byte slice `[offset .. limit_end]` from a direct or heap `ByteBuffer`.
+#[cfg(not(test))]
+unsafe fn with_byte_buffer_range<F: FnOnce(&[u8])>(
+    env: *mut JNIEnv,
+    buf: jobject,
+    offset: jint,
+    limit_end: Option<jint>,
+    f: F,
+) -> bool {
+    if buf.is_null() || offset < 0 {
+        return false;
+    }
+    let direct_ptr = get_direct_buffer_address(env, buf);
+    if !direct_ptr.is_null() {
+        let cap = get_direct_buffer_capacity(env, buf);
+        if cap < 0 {
+            return false;
+        }
+        let end = match limit_end {
+            Some(l) => l,
+            None => {
+                let Some(bb) = get_bb_jni(env) else {
+                    return false;
+                };
+                call_int_method_a(env, buf, bb.limit, &[])
+            }
+        };
+        if end < offset || (end as i64) > cap {
+            return false;
+        }
+        let slice = std::slice::from_raw_parts(
+            (direct_ptr as *const u8).add(offset as usize),
+            (end - offset) as usize,
+        );
+        f(slice);
+        return true;
+    }
+
+    let Some(bb) = get_bb_jni(env) else {
+        return false;
+    };
+    let end = match limit_end {
+        Some(l) => l,
+        None => call_int_method_a(env, buf, bb.limit, &[]),
+    };
+    if end < offset {
+        return false;
+    }
+    if call_boolean_method_a(env, buf, bb.has_array, &[]) == 0 {
+        return false;
+    }
+    let arr_obj = call_object_method_a(env, buf, bb.array, &[]);
+    if arr_obj.is_null() || exception_check(env) {
+        exception_clear(env);
+        return false;
+    }
+    let base_off = call_int_method_a(env, buf, bb.array_offset, &[]);
+    let len = get_array_length(env, arr_obj);
+    let start = (base_off as i64) + (offset as i64);
+    let stop = (base_off as i64) + (end as i64);
+    if start < 0 || stop < start || stop > (len as i64) {
+        delete_local_ref(env, arr_obj);
+        return false;
+    }
+    let ptr = get_byte_array_elements(env, arr_obj);
+    if ptr.is_null() {
+        delete_local_ref(env, arr_obj);
+        return false;
+    }
+    let slice = std::slice::from_raw_parts(
+        (ptr as *const u8).add(start as usize),
+        (stop - start) as usize,
+    );
+    f(slice);
+    release_byte_array_elements(env, arr_obj, ptr, JNI_ABORT);
+    delete_local_ref(env, arr_obj);
+    true
+}
+
+#[cfg(not(test))]
+unsafe fn make_byte_array(env: *mut JNIEnv, data: &[u8]) -> jbyteArray {
+    let out = new_byte_array(env, data.len() as jint);
+    if !out.is_null() && !data.is_empty() {
+        set_byte_array_region(env, out, 0, data.len() as jint, data.as_ptr() as *const jbyte);
+    }
+    out
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_utilities_md5(env: *mut JNIEnv, _cls: jclass, input: jstring) -> jstring {
+    let Some(s) = JniUtfString::from_raw(env, input) else {
+        return std::ptr::null_mut();
+    };
+    let hex = hash_hex::md5_hex(s.as_c_str().to_bytes());
+    new_string_utf_str(env, &hex)
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_utilities_sha256_str(
+    env: *mut JNIEnv,
+    _cls: jclass,
+    input: jstring,
+) -> jstring {
+    let Some(s) = JniUtfString::from_raw(env, input) else {
+        return std::ptr::null_mut();
+    };
+    let hex = sha256::sha256_hex(s.as_c_str().to_bytes());
+    new_string_utf_str(env, &hex)
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_compute_sha1_bytes(
+    env: *mut JNIEnv,
+    _cls: jclass,
+    data: jbyteArray,
+) -> jbyteArray {
+    if data.is_null() {
+        return make_byte_array(env, &[0u8; 20]);
+    }
+    let len = get_array_length(env, data);
+    if len < 0 {
+        return make_byte_array(env, &[0u8; 20]);
+    }
+    let ptr = get_byte_array_elements(env, data);
+    if ptr.is_null() {
+        return make_byte_array(env, &[0u8; 20]);
+    }
+    let slice = std::slice::from_raw_parts(ptr as *const u8, len as usize);
+    let digest = hash_hex::sha1(slice);
+    release_byte_array_elements(env, data, ptr, JNI_ABORT);
+    make_byte_array(env, &digest)
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_compute_sha1_bytes_range(
+    env: *mut JNIEnv,
+    _cls: jclass,
+    data: jbyteArray,
+    offset: jint,
+    len: jint,
+) -> jbyteArray {
+    if data.is_null() || offset < 0 || len < 0 {
+        return make_byte_array(env, &[0u8; 20]);
+    }
+    let arr_len = get_array_length(env, data);
+    if (offset as i64) + (len as i64) > (arr_len as i64) {
+        return make_byte_array(env, &[0u8; 20]);
+    }
+    let ptr = get_byte_array_elements(env, data);
+    if ptr.is_null() {
+        return make_byte_array(env, &[0u8; 20]);
+    }
+    let slice =
+        std::slice::from_raw_parts((ptr as *const u8).add(offset as usize), len as usize);
+    let digest = hash_hex::sha1(slice);
+    release_byte_array_elements(env, data, ptr, JNI_ABORT);
+    make_byte_array(env, &digest)
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_compute_sha1_bb(
+    env: *mut JNIEnv,
+    _cls: jclass,
+    buf: jobject,
+) -> jbyteArray {
+    let mut digest = [0u8; 20];
+    let _ = with_byte_buffer_range(env, buf, 0, None, |slice| {
+        digest = hash_hex::sha1(slice);
+    });
+    make_byte_array(env, &digest)
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_compute_sha1_bb_range(
+    env: *mut JNIEnv,
+    _cls: jclass,
+    buf: jobject,
+    offset: jint,
+    limit_end: jint,
+) -> jbyteArray {
+    let mut digest = [0u8; 20];
+    let _ = with_byte_buffer_range(env, buf, offset, Some(limit_end), |slice| {
+        digest = hash_hex::sha1(slice);
+    });
+    make_byte_array(env, &digest)
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_compute_sha256_bytes(
+    env: *mut JNIEnv,
+    _cls: jclass,
+    data: jbyteArray,
+) -> jbyteArray {
+    if data.is_null() {
+        return make_byte_array(env, &[0u8; 32]);
+    }
+    let len = get_array_length(env, data);
+    if len < 0 {
+        return make_byte_array(env, &[0u8; 32]);
+    }
+    let ptr = get_byte_array_elements(env, data);
+    if ptr.is_null() {
+        return make_byte_array(env, &[0u8; 32]);
+    }
+    let slice = std::slice::from_raw_parts(ptr as *const u8, len as usize);
+    let digest = sha256::sha256_bytes(slice);
+    release_byte_array_elements(env, data, ptr, JNI_ABORT);
+    make_byte_array(env, &digest)
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_compute_sha256_bytes_range(
+    env: *mut JNIEnv,
+    _cls: jclass,
+    data: jbyteArray,
+    offset: jint,
+    len: jlong,
+) -> jbyteArray {
+    let count = len as i32;
+    if data.is_null() || offset < 0 || count < 0 {
+        return make_byte_array(env, &[0u8; 32]);
+    }
+    let arr_len = get_array_length(env, data);
+    if (offset as i64) + (count as i64) > (arr_len as i64) {
+        return make_byte_array(env, &[0u8; 32]);
+    }
+    let ptr = get_byte_array_elements(env, data);
+    if ptr.is_null() {
+        return make_byte_array(env, &[0u8; 32]);
+    }
+    let slice =
+        std::slice::from_raw_parts((ptr as *const u8).add(offset as usize), count as usize);
+    let digest = sha256::sha256_bytes(slice);
+    release_byte_array_elements(env, data, ptr, JNI_ABORT);
+    make_byte_array(env, &digest)
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_compute_sha256_varargs(
+    env: *mut JNIEnv,
+    _cls: jclass,
+    args: jni_abi::jobjectArray,
+) -> jbyteArray {
+    if args.is_null() {
+        return make_byte_array(env, &[0u8; 32]);
+    }
+    let count = get_array_length(env, args);
+    let get_elem = (*(*env)).GetObjectArrayElement;
+    let Some(get_elem) = get_elem else {
+        return make_byte_array(env, &[0u8; 32]);
+    };
+    let mut hasher = sha256::Sha256::new();
+    for i in 0..count {
+        let elem = get_elem(env, args, i);
+        if elem.is_null() {
+            return make_byte_array(env, &[0u8; 32]);
+        }
+        let len = get_array_length(env, elem);
+        let ptr = get_byte_array_elements(env, elem);
+        if ptr.is_null() {
+            delete_local_ref(env, elem);
+            return make_byte_array(env, &[0u8; 32]);
+        }
+        let slice = std::slice::from_raw_parts(ptr as *const u8, len.max(0) as usize);
+        hasher.update(slice);
+        release_byte_array_elements(env, elem, ptr, JNI_ABORT);
+        delete_local_ref(env, elem);
+    }
+    let digest = hasher.finalize_bytes();
+    make_byte_array(env, &digest)
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_compute_sha256_bytes_bb(
+    env: *mut JNIEnv,
+    _cls: jclass,
+    b1: jbyteArray,
+    o1: jint,
+    l1: jint,
+    b2: jobject,
+    o2: jint,
+    l2: jint,
+) -> jbyteArray {
+    if b1.is_null() || o1 < 0 || l1 < 0 || b2.is_null() {
+        return make_byte_array(env, &[0u8; 32]);
+    }
+    let arr_len = get_array_length(env, b1);
+    if (o1 as i64) + (l1 as i64) > (arr_len as i64) {
+        return make_byte_array(env, &[0u8; 32]);
+    }
+    let mut hasher = sha256::Sha256::new();
+    let ptr = get_byte_array_elements(env, b1);
+    if ptr.is_null() {
+        return make_byte_array(env, &[0u8; 32]);
+    }
+    let s1 = std::slice::from_raw_parts((ptr as *const u8).add(o1 as usize), l1 as usize);
+    hasher.update(s1);
+    release_byte_array_elements(env, b1, ptr, JNI_ABORT);
+
+    let ok = with_byte_buffer_range(env, b2, o2, Some(l2), |s2| {
+        hasher.update(s2);
+    });
+    if !ok {
+        return make_byte_array(env, &[0u8; 32]);
+    }
+    make_byte_array(env, &hasher.finalize_bytes())
+}
+
+#[cfg(not(test))]
+unsafe fn feed_byte_array_sha512(
+    env: *mut JNIEnv,
+    arr: jbyteArray,
+    hasher: &mut hash_hex::Sha512,
+) -> bool {
+    if arr.is_null() {
+        return false;
+    }
+    let len = get_array_length(env, arr);
+    if len < 0 {
+        return false;
+    }
+    let ptr = get_byte_array_elements(env, arr);
+    if ptr.is_null() {
+        return false;
+    }
+    let slice = std::slice::from_raw_parts(ptr as *const u8, len as usize);
+    hasher.update(slice);
+    release_byte_array_elements(env, arr, ptr, JNI_ABORT);
+    true
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_compute_sha512_1(
+    env: *mut JNIEnv,
+    _cls: jclass,
+    a: jbyteArray,
+) -> jbyteArray {
+    let mut hasher = hash_hex::Sha512::new();
+    if !feed_byte_array_sha512(env, a, &mut hasher) {
+        return make_byte_array(env, &[0u8; 64]);
+    }
+    make_byte_array(env, &hasher.finalize())
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_compute_sha512_2(
+    env: *mut JNIEnv,
+    _cls: jclass,
+    a: jbyteArray,
+    b: jbyteArray,
+) -> jbyteArray {
+    let mut hasher = hash_hex::Sha512::new();
+    if !feed_byte_array_sha512(env, a, &mut hasher)
+        || !feed_byte_array_sha512(env, b, &mut hasher)
+    {
+        return make_byte_array(env, &[0u8; 64]);
+    }
+    make_byte_array(env, &hasher.finalize())
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_compute_sha512_3(
+    env: *mut JNIEnv,
+    _cls: jclass,
+    a: jbyteArray,
+    b: jbyteArray,
+    c: jbyteArray,
+) -> jbyteArray {
+    let mut hasher = hash_hex::Sha512::new();
+    if !feed_byte_array_sha512(env, a, &mut hasher)
+        || !feed_byte_array_sha512(env, b, &mut hasher)
+        || !feed_byte_array_sha512(env, c, &mut hasher)
+    {
+        return make_byte_array(env, &[0u8; 64]);
+    }
+    make_byte_array(env, &hasher.finalize())
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_svg_decompress(
+    env: *mut JNIEnv,
+    _cls: jclass,
+    encoded: jbyteArray,
+) -> jstring {
+    if encoded.is_null() {
+        return new_string_utf_str(env, "");
+    }
+    let len = get_array_length(env, encoded);
+    if len < 0 {
+        return new_string_utf_str(env, "");
+    }
+    let ptr = get_byte_array_elements(env, encoded);
+    if ptr.is_null() {
+        return new_string_utf_str(env, "");
+    }
+    let slice = std::slice::from_raw_parts(ptr as *const u8, len as usize);
+    let out = svg::decompress(slice);
+    release_byte_array_elements(env, encoded, ptr, JNI_ABORT);
+    new_string_utf_str(env, &out)
+}
+
+#[cfg(not(test))]
+struct PathJni {
+    cls: jclass,
+    init: jni_abi::jmethodID,
+    move_to: jni_abi::jmethodID,
+    r_move_to: jni_abi::jmethodID,
+    line_to: jni_abi::jmethodID,
+    r_line_to: jni_abi::jmethodID,
+    cubic_to: jni_abi::jmethodID,
+    close: jni_abi::jmethodID,
+}
+
+#[cfg(not(test))]
+unsafe impl Send for PathJni {}
+#[cfg(not(test))]
+unsafe impl Sync for PathJni {}
+
+#[cfg(not(test))]
+static PATH_JNI: std::sync::OnceLock<PathJni> = std::sync::OnceLock::new();
+
+#[cfg(not(test))]
+unsafe fn get_path_jni(env: *mut JNIEnv) -> Option<&'static PathJni> {
+    if let Some(c) = PATH_JNI.get() {
+        return Some(c);
+    }
+    let local_cls = find_class(env, CStr::from_bytes_with_nul_unchecked(b"android/graphics/Path\0"));
+    if local_cls.is_null() || exception_check(env) {
+        exception_clear(env);
+        return None;
+    }
+    let global_cls = match (*(*env)).NewGlobalRef {
+        Some(f) => f(env, local_cls),
+        None => std::ptr::null_mut(),
+    };
+    delete_local_ref(env, local_cls);
+    if global_cls.is_null() {
+        return None;
+    }
+    let init = jni_abi::get_method_id(
+        env,
+        global_cls,
+        CStr::from_bytes_with_nul_unchecked(b"<init>\0"),
+        CStr::from_bytes_with_nul_unchecked(b"()V\0"),
+    );
+    let move_to = jni_abi::get_method_id(
+        env,
+        global_cls,
+        CStr::from_bytes_with_nul_unchecked(b"moveTo\0"),
+        CStr::from_bytes_with_nul_unchecked(b"(FF)V\0"),
+    );
+    let r_move_to = jni_abi::get_method_id(
+        env,
+        global_cls,
+        CStr::from_bytes_with_nul_unchecked(b"rMoveTo\0"),
+        CStr::from_bytes_with_nul_unchecked(b"(FF)V\0"),
+    );
+    let line_to = jni_abi::get_method_id(
+        env,
+        global_cls,
+        CStr::from_bytes_with_nul_unchecked(b"lineTo\0"),
+        CStr::from_bytes_with_nul_unchecked(b"(FF)V\0"),
+    );
+    let r_line_to = jni_abi::get_method_id(
+        env,
+        global_cls,
+        CStr::from_bytes_with_nul_unchecked(b"rLineTo\0"),
+        CStr::from_bytes_with_nul_unchecked(b"(FF)V\0"),
+    );
+    let cubic_to = jni_abi::get_method_id(
+        env,
+        global_cls,
+        CStr::from_bytes_with_nul_unchecked(b"cubicTo\0"),
+        CStr::from_bytes_with_nul_unchecked(b"(FFFFFF)V\0"),
+    );
+    let close = jni_abi::get_method_id(
+        env,
+        global_cls,
+        CStr::from_bytes_with_nul_unchecked(b"close\0"),
+        CStr::from_bytes_with_nul_unchecked(b"()V\0"),
+    );
+    if init.is_null()
+        || move_to.is_null()
+        || r_move_to.is_null()
+        || line_to.is_null()
+        || r_line_to.is_null()
+        || cubic_to.is_null()
+        || close.is_null()
+    {
+        exception_clear(env);
+        return None;
+    }
+    let _ = PATH_JNI.set(PathJni {
+        cls: global_cls,
+        init,
+        move_to,
+        r_move_to,
+        line_to,
+        r_line_to,
+        cubic_to,
+        close,
+    });
+    PATH_JNI.get()
+}
+
+#[cfg(not(test))]
+thread_local! {
+    static SVG_CMD_SCRATCH: RefCell<Vec<svg::PathCmd>> = RefCell::new(Vec::new());
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_svg_do_path(
+    env: *mut JNIEnv,
+    _cls: jclass,
+    path_str: jstring,
+) -> jobject {
+    let Some(pj) = get_path_jni(env) else {
+        return std::ptr::null_mut();
+    };
+    let path_obj = jni_abi::new_object_a(env, pj.cls, pj.init, &[]);
+    if path_obj.is_null() || path_str.is_null() {
+        return path_obj;
+    }
+    let Some(s) = JniUtfString::from_raw(env, path_str) else {
+        return path_obj;
+    };
+    let Ok(rust_str) = s.as_c_str().to_str() else {
+        return path_obj;
+    };
+    SVG_CMD_SCRATCH.with(|cell| {
+        let mut cmds = cell.borrow_mut();
+        svg::parse_path_cmds(rust_str, &mut cmds);
+        for cmd in cmds.iter().copied() {
+            match cmd {
+                svg::PathCmd::MoveTo(x, y) => {
+                    let args = [jni_abi::jvalue { f: x }, jni_abi::jvalue { f: y }];
+                    jni_abi::call_void_method_a(env, path_obj, pj.move_to, &args);
+                }
+                svg::PathCmd::RMoveTo(x, y) => {
+                    let args = [jni_abi::jvalue { f: x }, jni_abi::jvalue { f: y }];
+                    jni_abi::call_void_method_a(env, path_obj, pj.r_move_to, &args);
+                }
+                svg::PathCmd::LineTo(x, y) => {
+                    let args = [jni_abi::jvalue { f: x }, jni_abi::jvalue { f: y }];
+                    jni_abi::call_void_method_a(env, path_obj, pj.line_to, &args);
+                }
+                svg::PathCmd::RLineTo(x, y) => {
+                    let args = [jni_abi::jvalue { f: x }, jni_abi::jvalue { f: y }];
+                    jni_abi::call_void_method_a(env, path_obj, pj.r_line_to, &args);
+                }
+                svg::PathCmd::CubicTo(x1, y1, x2, y2, x, y) => {
+                    let args = [
+                        jni_abi::jvalue { f: x1 },
+                        jni_abi::jvalue { f: y1 },
+                        jni_abi::jvalue { f: x2 },
+                        jni_abi::jvalue { f: y2 },
+                        jni_abi::jvalue { f: x },
+                        jni_abi::jvalue { f: y },
+                    ];
+                    jni_abi::call_void_method_a(env, path_obj, pj.cubic_to, &args);
+                }
+                svg::PathCmd::Close => {
+                    jni_abi::call_void_method_a(env, path_obj, pj.close, &[]);
+                }
+            }
+        }
+    });
+    path_obj
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_fix_emoji(env: *mut JNIEnv, _cls: jclass, input: jstring) -> jstring {
+    if input.is_null() {
+        return std::ptr::null_mut();
+    }
+    let (Some(get_len), Some(get_chars), Some(rel_chars), Some(new_str)) = (
+        (*(*env)).GetStringLength,
+        (*(*env)).GetStringChars,
+        (*(*env)).ReleaseStringChars,
+        (*(*env)).NewString,
+    ) else {
+        return input;
+    };
+    let len = get_len(env, input);
+    if len <= 0 {
+        return input;
+    }
+    let ptr = get_chars(env, input, std::ptr::null_mut());
+    if ptr.is_null() {
+        return input;
+    }
+    let slice = std::slice::from_raw_parts(ptr, len as usize);
+    let modified = emoji::fix_emoji_utf16(slice);
+    rel_chars(env, input, ptr);
+    match modified {
+        None => input,
+        Some(buf) => new_str(env, buf.as_ptr(), buf.len() as jint),
+    }
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_is_good_prime(
+    env: *mut JNIEnv,
+    _cls: jclass,
+    prime: jbyteArray,
+    g: jint,
+) -> jboolean {
+    if prime.is_null() {
+        return 0;
+    }
+    let len = get_array_length(env, prime);
+    if len != 256 {
+        return 0;
+    }
+    let ptr = get_byte_array_elements(env, prime);
+    if ptr.is_null() {
+        return 0;
+    }
+    let slice = std::slice::from_raw_parts(ptr as *const u8, len as usize);
+    let ok = dh_prime::is_good_prime(slice, g);
+    release_byte_array_elements(env, prime, ptr, JNI_ABORT);
+    if ok { 1 } else { 0 }
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_is_trusted_github_url(
+    env: *mut JNIEnv,
+    _cls: jclass,
+    url: jstring,
+) -> jboolean {
+    let Some(s) = JniUtfString::from_raw(env, url) else {
+        return 0;
+    };
+    let Ok(u) = s.as_c_str().to_str() else {
+        return 0;
+    };
+    if updater::is_trusted_github_url(u) { 1 } else { 0 }
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_sanitize_apk_filename(
+    env: *mut JNIEnv,
+    _cls: jclass,
+    apk_name: jstring,
+    tag_name: jstring,
+) -> jstring {
+    let a = JniUtfString::from_raw(env, apk_name);
+    let t = JniUtfString::from_raw(env, tag_name);
+    let a_str = a.as_ref().and_then(|s| s.as_c_str().to_str().ok());
+    let t_str = t.as_ref().and_then(|s| s.as_c_str().to_str().ok());
+    let clean = updater::sanitize_apk_filename(a_str, t_str);
+    new_string_utf_str(env, &clean)
+}
+
+#[cfg(not(test))]
+unsafe extern "C" fn rust_gzip_decompress(
+    env: *mut JNIEnv,
+    _cls: jclass,
+    input: jbyteArray,
+    max_out: jint,
+) -> jbyteArray {
+    if input.is_null() || max_out <= 0 {
+        return std::ptr::null_mut();
+    }
+    let len = get_array_length(env, input);
+    if len <= 0 {
+        return std::ptr::null_mut();
+    }
+    let ptr = get_byte_array_elements(env, input);
+    if ptr.is_null() {
+        return std::ptr::null_mut();
+    }
+    let slice = std::slice::from_raw_parts(ptr as *const u8, len as usize);
+    let out = gzip::decompress_gzip(slice, max_out as usize);
+    release_byte_array_elements(env, input, ptr, JNI_ABORT);
+    match out {
+        Some(bytes) => make_byte_array(env, &bytes),
+        None => std::ptr::null_mut(),
+    }
 }

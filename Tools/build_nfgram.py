@@ -28,6 +28,7 @@ def find_vanilla_apk():
 
 VANILLA_APK = find_vanilla_apk()
 EXTERA_APK = r"c:\Users\styuk\Downloads\AyuGram Desktop\exteraGram-full-universal-20261004.apk"
+EXTERA_1322_APK = r"c:\Users\styuk\Downloads\AyuGram Desktop\exteraGram-full-universal-20261124.apk"
 OUTPUT_APK_NFGRAM = r"c:\Users\styuk\Downloads\AyuGram Desktop\NfGram-13.1.1-universal.apk"
 OUTPUT_APK_DESKTOP = r"C:\Users\styuk\Desktop\NfGram-13.1.1-universal.apk"
 OUTPUT_APK_PROJECT = os.path.join(BASE_DIR, "NfGram-13.1.1-universal.apk")
@@ -37,7 +38,10 @@ KEYSTORE = os.environ.get("NFGRAM_KEYSTORE", os.path.join(BASE_DIR, "Tools", "nf
 KEYSTORE_PASS = os.environ.get("NFGRAM_KEYSTORE_PASS", "nfgram")
 
 build_tools_dir = os.path.join(SDK_ROOT, "build-tools", "34.0.0")
-ZIPALIGN = os.path.join(build_tools_dir, "zipalign.exe" if os.name == "nt" else "zipalign")
+build_tools_36 = os.path.join(SDK_ROOT, "build-tools", "36.0.0")
+zipalign_36 = os.path.join(build_tools_36, "zipalign.exe" if os.name == "nt" else "zipalign")
+ZIPALIGN = zipalign_36 if os.path.exists(zipalign_36) else os.path.join(build_tools_dir, "zipalign.exe" if os.name == "nt" else "zipalign")
+ZIPALIGN_16K = os.path.exists(zipalign_36)
 APKSIGNER_JAR = os.path.join(build_tools_dir, "lib", "apksigner.jar")
 AAPT = os.path.join(build_tools_dir, "aapt.exe" if os.name == "nt" else "aapt")
 ANDROID_JAR = os.path.join(SDK_ROOT, "platforms", "android-34", "android.jar")
@@ -58,6 +62,37 @@ updater_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "co
 m_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "M.java")
 n_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "N.java")
 ny_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "NfGramNewYear.java")
+ci_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "NfGramCustomIcon.java")
+vq_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "NfGramVideoQuality.java")
+pl_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "NfGramPlugins.java")
+svg_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "NfGramSvgPreview.java")
+im_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "NfGramInlineMath.java")
+na_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "NfGramNotifAvatars.java")
+cam_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "NfGramCamera.java")
+al_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "NfGramActiveLens.java")
+ls_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "NfGramLensSwitcher.java")
+qm_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "NfGramQuickMenus.java")
+re_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "NfGramReactionsEdit.java")
+pcp_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "NfGramProfileColorPalette.java")
+ppf_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "NfGramProfilePhotoFade.java")
+pc_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "NfGramProfileColor.java")
+pe_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "NfGramProfileEnhance.java")
+pw_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "NfGramPngWriter.java")
+me_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "NfGramMessageExport.java")
+ps_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "NfGramPillStack.java")
+de_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "NfGramDataExport.java")
+ly_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "NfGramLyrics.java")
+mp_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "NfGramMusicPlayer.java")
+du_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "NfGramDialogUi.java")
+s_src = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "red", "nfgram", "chat", "S.java")
+hk_dir = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "java", "com", "exteragram", "hook")
+hk_srcs = [
+    os.path.join(hk_dir, "runtime", "NativeBindings.java"),
+    os.path.join(hk_dir, "partial", "LayoutProbe.java"),
+    os.path.join(hk_dir, "partial", "PartialNative.java"),
+    os.path.join(hk_dir, "partial", "PartialDispatch.java"),
+    os.path.join(hk_dir, "partial", "PartialInvoker.java"),
+]
 cmd_javac = [
     "javac",
     "--release", "11",
@@ -67,8 +102,31 @@ cmd_javac = [
     updater_src,
     m_src,
     n_src,
-    ny_src
-]
+    ny_src,
+    ci_src,
+    vq_src,
+    pl_src,
+    svg_src,
+    im_src,
+    na_src,
+    cam_src,
+    al_src,
+    ls_src,
+    qm_src,
+    re_src,
+    pcp_src,
+    ppf_src,
+    pc_src,
+    pe_src,
+    pw_src,
+    me_src,
+    ps_src,
+    de_src,
+    ly_src,
+    mp_src,
+    du_src,
+    s_src,
+] + hk_srcs
 res_javac = subprocess.run(cmd_javac, capture_output=True, text=True)
 if res_javac.returncode != 0:
     print("Javac compilation failed:", res_javac.stderr)
@@ -80,12 +138,18 @@ for root, _, files in os.walk(build_tmp):
         if fn.endswith(".class"):
             class_files.append(os.path.join(root, fn))
 
+classes_jar = os.path.join(build_tmp, "classes_in.jar")
+with zipfile.ZipFile(classes_jar, "w", compression=zipfile.ZIP_STORED) as zj:
+    for cf in class_files:
+        zj.write(cf, os.path.relpath(cf, build_tmp).replace("\\", "/"))
+
 cmd_d8 = [
     D8,
     "--lib", ANDROID_JAR,
     "--min-api", "24",
-    "--output", build_tmp
-] + class_files
+    "--output", build_tmp,
+    classes_jar
+]
 res_d8 = subprocess.run(cmd_d8, capture_output=True, text=True)
 if res_d8.returncode != 0:
     print("D8 compilation failed:", res_d8.stderr)
@@ -259,12 +323,90 @@ assert dex1[0x3ad188 : 0x3ad190] == bytes.fromhex("62 00 85 0d 62 01 83 0d")
 dex1[0x3ad188 : 0x3ad188 + 40] = bytes.fromhex("12 00 0f 00") + b"\x00" * 36
 print("Applied Disable Comma After Mention Patch: getAddCommaAfterMention returns false")
 
+# Download Speed Optimization: remove non-Premium 2-conn / 2 MB cap & default to 512 KB / 8 reqs (keeps forceSmallChunk & Ultra mode)
+assert dex1[0x2b5080 : 0x2b5084] == bytes.fromhex("38 00 05 00")
+dex1[0x2b5080 : 0x2b5084] = bytes.fromhex("00 00 00 00") # downloadConnectionsCount = 8
+assert dex1[0x2b5090 : 0x2b5094] == bytes.fromhex("38 00 04 00")
+dex1[0x2b5090 : 0x2b5094] = bytes.fromhex("00 00 00 00") # byte budget = 16 MB
+assert dex1[0x2b5106 : 0x2b510a] == bytes.fromhex("38 00 11 00")
+dex1[0x2b5106 : 0x2b510a] = bytes.fromhex("00 00 00 00") # default 512 KB / 8 reqs unless forceSmallChunk
+print("Applied FileLoadOperation download speed patch (8 conns, 16 MB budget, 512 KB / 8 reqs default) in classes.dex")
+
 # Neutralize NativeCrashHandler.init call
 assert dex1[0x2919a0 : 0x2919a0 + 14] == bytes.fromhex("71 00 cf 38 00 00 0c 00 71 10 d0 38 00 00")
 dex1[0x2919a0 : 0x2919a0 + 14] = b"\x00" * 14
 print("Applied NativeCrashHandler suppression patch in classes.dex (prevents false SIGSEGV kills)")
 
-# Plugins Engine Fix: Ensure Python Plugins engine is enabled & stable
+def build_dex1_static_call(method_name, arg_regs, ret_kind="void"):
+    # Invokes com.red.nfgram.chat.NfGramPlugins.<method_name>(Object...) in classes.dex.
+    # Uses v0..v4 as scratch; arg_regs must be in v5..v15.
+    cls_bytes = b"com.red.nfgram.chat.NfGramPlugins"
+    mth_bytes = method_name.encode("utf-8")
+    c = bytearray()
+    c.extend(struct.pack("<HH", 0x0013, len(cls_bytes))) # const/16 v0, len(cls)
+    c.extend(b"\x23\x00\x28\x3b") # new-array v0, v0, [B (type@3b28)
+    f1 = len(c)
+    c.extend(b"\x26\x00\x00\x00\x00\x00")
+    c.extend(struct.pack("<HH", 0x0113, len(mth_bytes))) # const/16 v1, len(mth)
+    c.extend(b"\x23\x11\x28\x3b") # new-array v1, v1, [B (type@3b28)
+    f2 = len(c)
+    c.extend(b"\x26\x01\x00\x00\x00\x00")
+    c.extend(b"\x22\x02\xa3\x19") # new-instance v2, String (type@19a3)
+    c.extend(b"\x70\x20\xd5\x76\x02\x00") # String.<init>(v2, v0) (method@76d5)
+    c.extend(b"\x71\x10\xe1\x75\x02\x00") # Class.forName(v2) -> v0 (method@75e1)
+    c.extend(b"\x0c\x00")
+    c.extend(b"\x22\x02\xa3\x19") # new-instance v2, String (type@19a3)
+    c.extend(b"\x70\x20\xd5\x76\x12\x00") # String.<init>(v2, v1)
+    n_args = len(arg_regs)
+    c.extend(bytes([0x12, (n_args << 4) | 1])) # const/4 v1, n_args
+    c.extend(b"\x23\x13\xdc\x3b") # new-array v3, v1, [Class (type@3bdc)
+    if n_args > 0:
+        c.extend(b"\x1c\x04\x95\x19") # const-class v4, Object (type@1995)
+        for idx_a in range(n_args):
+            c.extend(bytes([0x12, (idx_a << 4) | 1])) # const/4 v1, idx_a
+            c.extend(bytes([0x4d, 0x04, 0x03, 0x01])) # aput-object v4, v3, v1
+    c.extend(b"\x6e\x30\xf6\x75\x20\x03") # Class.getMethod(v2, v3) -> v0 (method@75f6)
+    c.extend(b"\x0c\x00")
+    c.extend(bytes([0x12, (n_args << 4) | 1])) # const/4 v1, n_args
+    c.extend(b"\x23\x12\xe4\x3b") # new-array v2, v1, [Object (type@3be4)
+    for idx_a, reg in enumerate(arg_regs):
+        c.extend(bytes([0x12, (idx_a << 4) | 1])) # const/4 v1, idx_a
+        c.extend(bytes([0x4d, reg, 0x02, 0x01])) # aput-object reg, v2, v1
+    c.extend(b"\x12\x01") # const/4 v1, 0 (null receiver)
+    c.extend(b"\x6e\x30\xaf\x77\x10\x02") # Method.invoke(v1, v2) (method@77af)
+    if ret_kind == "map":
+        c.extend(b"\x0c\x00") # move-result-object v0
+        c.extend(b"\x1f\x00\x43\x1a") # check-cast v0, Ljava/util/Map; (type@1a43)
+        c.extend(b"\x11\x00") # return-object v0
+    elif ret_kind == "boolean":
+        c.extend(b"\x0c\x00") # move-result-object v0
+        c.extend(b"\x1f\x00\x70\x19") # check-cast v0, Ljava/lang/Boolean; (type@1970)
+        c.extend(b"\x38\x00\x07\x00") # if-eqz v0, +7 (to const/4 v0, 0)
+        c.extend(b"\x6e\x10\xaa\x75\x00\x00") # Boolean.booleanValue()Z (method@75aa)
+        c.extend(b"\x0a\x00") # move-result v0
+        c.extend(b"\x0f\x00") # return v0
+        c.extend(b"\x12\x00") # const/4 v0, 0
+        c.extend(b"\x0f\x00") # return v0
+    else:
+        c.extend(b"\x0e\x00") # return-void
+    if len(c) % 4 != 0:
+        c.extend(b"\x00\x00")
+    assert len(c) % 4 == 0
+    c[f1 + 2 : f1 + 6] = struct.pack("<i", (len(c) - f1) // 2)
+    a1 = bytearray(b"\x00\x03\x01\x00" + struct.pack("<I", len(cls_bytes)) + cls_bytes)
+    while len(a1) % 4 != 0:
+        a1.append(0)
+    c.extend(a1)
+    assert len(c) % 4 == 0
+    c[f2 + 2 : f2 + 6] = struct.pack("<i", (len(c) - f2) // 2)
+    a2 = bytearray(b"\x00\x03\x01\x00" + struct.pack("<I", len(mth_bytes)) + mth_bytes)
+    while len(a2) % 4 != 0:
+        a2.append(0)
+    c.extend(a2)
+    return c
+
+# Plugins Engine Fix: Ensure Python Plugins engine is enabled, SDK initializes cleanly without loops,
+# metadata parsing never returns a StringBuilder as Map, and import caches are properly invalidated.
 assert dex1[0x1e997a : 0x1e997e] == bytes.fromhex("39 01 34 00")
 dex1[0x1e997a : 0x1e997e] = bytes.fromhex("28 34 00 00") # bypass killswitch
 
@@ -274,30 +416,237 @@ dex1[0x1e99f2 : 0x1e99f4] = bytes.fromhex("12 11") # force pluginsEngine = true
 assert dex1[0x3cbfc4 : 0x3cbfc8] == bytes.fromhex("1a 00 ff d5")
 dex1[0x3cbfc4 : 0x3cbfc8] = bytes.fromhex("12 00 11 00") # findModuleNameOwner returns null
 
-assert dex1[0x3cab9e : 0x3cab9e + 10] == bytes.fromhex("54 f2 8e 10 39 02 03 00 0f 01")
-dex1[0x3cab9e : 0x3cab9e + 10] = bytes.fromhex("70 10 60 38 0f 00 54 f2 8e 10") # getPython() init
+# Redirect PythonPluginsEngine.initSdk() -> NfGramPlugins.initSdk(this)
+assert dex1[0x3cab88 : 0x3cab98] == bytes.fromhex("10 00 01 00 06 00 15 00 39 c2 62 00 22 02 00 00")
+# Span entire vacated code_item (0x3cab88..0x3cb0b8 = 1328B = 16B header + 1312B insns = 656 code units)
+dex1[0x3cab88 : 0x3cab98] = struct.pack("<HHHHII", 16, 1, 3, 0, 0, 656)
+code_initsdk = bytearray(bytes.fromhex("08 05 0f 00")) # move-object/from16 v5, v15
+code_initsdk.extend(build_dex1_static_call("initSdk", [5], ret_kind="boolean"))
+assert len(code_initsdk) <= 1312
+while len(code_initsdk) < 1312:
+    code_initsdk.extend(b"\x00\x00")
+dex1[0x3cab98 : 0x3cb0b8] = code_initsdk
 
-assert dex1[0x3caedc : 0x3caede] == bytes.fromhex("01 13")
-dex1[0x3caedc : 0x3caede] = bytes.fromhex("12 13") # sdkInitialized = true
-
+# Allow BasePlugin lookup even if stale safe mode flag is set
 assert dex1[0x3cb236 : 0x3cb23a] == bytes.fromhex("39 00 48 00")
-dex1[0x3cb236 : 0x3cb23a] = bytes.fromhex("00 00 00 00") # allow safe mode
+dex1[0x3cb236 : 0x3cb23a] = bytes.fromhex("00 00 00 00")
 
+# Lazy bootstrap in requireBasePluginClass without infinite loop:
+# call initSdk(); if true -> goto 000b (read basePluginClass); if false -> goto 003d (throw cleanly)
 old_req = bytes.fromhex("22 00 7f 19 1a 01 ff a5 70 20 2b 76 10 00 27 00")
 assert dex1[0x3cb2b6 : 0x3cb2b6 + 16] == old_req
-dex1[0x3cb2b6 : 0x3cb2b6 + 16] = bytes.fromhex("70 10 63 38 03 00 28 bf 00 00 00 00 00 00 00 00") # lazy bootstrap
+dex1[0x3cb2b6 : 0x3cb2b6 + 16] = bytes.fromhex("70 10 63 38 03 00 0a 00 39 00 c2 ff 28 f2 00 00")
 
-old_refresh = bytes.fromhex("1b 03 0f 3b 01 00 6e 20 ae 2e 31 00 0c 03 1f 03 6f 09 38 05 13 00 38 03 11 00 1b 01 b1 3d 01 00 6e 10 1a 75 05 00 0c 05 12 02 24 20 e4 3b 25 00 0c 05 6e 30 ab 2e 13 05")
-assert dex1[0x3cee46 : 0x3cee46 + len(old_refresh)] == old_refresh
-new_refresh = bytes.fromhex("1b 03 03 3b 01 00 6e 20 ae 2e 31 00 0c 03 1f 03 6f 09 38 05 13 00 38 03 11 00 1b 01 52 d6 00 00 6e 10 1a 75 05 00 0c 05 24 10 e4 3b 05 00 0c 05 00 00 6e 30 ab 2e 13 05")
-dex1[0x3cee46 : 0x3cee46 + len(new_refresh)] = new_refresh # append to sys.path
+# Keep refreshImportCaches vanilla (sys.path_importer_cache.pop + importlib.invalidate_caches)
+# so newly installed/updated plugins are properly reloaded instead of returning stale modules.
 
-assert dex1[0x3cca94 : 0x3cca96] == bytes.fromhex("27 03")
-dex1[0x3cca94 : 0x3cca96] = bytes.fromhex("28 01") # empty map on metadata error
+# Redirect PythonPluginsEngine.parsePluginMetadata(String) -> NfGramPlugins.parsePluginMetadata(this, path)
+# Fixes previous 0x3cca94 bug that returned a StringBuilder cast to Map on PyException!
+assert dex1[0x3cc96c : 0x3cc97c] == bytes.fromhex("05 00 02 00 03 00 01 00 0a c5 62 00 8e 00 00 00")
+# Span entire vacated code_item (0x3cc96c..0x3ccaa8 = 316B = 16B header + 300B insns = 150 code units)
+dex1[0x3cc96c : 0x3cc97c] = struct.pack("<HHHHII", 7, 2, 3, 0, 0, 150)
+code_meta = build_dex1_static_call("parsePluginMetadata", [5, 6], ret_kind="map")
+assert len(code_meta) <= 300
+while len(code_meta) < 300:
+    code_meta.extend(b"\x00\x00")
+dex1[0x3cc97c : 0x3ccaa8] = code_meta
 
 assert dex1[0x3cfd78 : 0x3cfd7c] == bytes.fromhex("54 60 8e 10")
 dex1[0x3cfd78 : 0x3cfd7a] = bytes.fromhex("0e 00") # do not purge SDK modules
-print("Applied PythonPluginsEngine patches 1-8 in classes.dex")
+
+# Show actual validationResult.getError() in PluginInstallError bulletin subtitle instead of generic copy hint
+assert dex1[0x3ccbe0 : 0x3ccbe6] == bytes.fromhex("71 10 be 3b 01 00")
+dex1[0x3ccbe0 : 0x3ccbe6] = bytes.fromhex("6e 10 24 37 04 00") # invoke-virtual {v4}, PluginValidationResult.getError()
+
+# Surgical patch 3 (exteraGram 13.2.2 compat): relax app_version compareVersions rejection in validatePluginFromFile
+# Keeps id/name checks, VERSION_PATTERN regex validation, appVersion metadata parsing, and sdk_version validation.
+assert dex1[0x3cb9b2 : 0x3cb9b6] == bytes.fromhex("39 0b 26 00")
+dex1[0x3cb9b2 : 0x3cb9b6] = bytes.fromhex("28 26 00 00") # goto 00ed; nop
+print("Applied fixed PythonPluginsEngine patches (NfGramPlugins initSdk/parsePluginMetadata, loop fix, cache fix, error text, app_version compat) in classes.dex")
+
+# Surgical patch 1 (exteraGram 13.2.2): SVG document preview core in classes.dex (via com.red.nfgram.chat.S)
+def build_dex1_call_S(method_name, arg_regs, ret_kind="object", prefix=b""):
+    cls_bytes = b"com.red.nfgram.chat.S"
+    mth_bytes = method_name.encode("utf-8")
+    c = bytearray(prefix)
+    c.extend(struct.pack("<HH", 0x0013, len(cls_bytes)))
+    c.extend(b"\x23\x00\x28\x3b") # new-array v0, [B
+    f1 = len(c)
+    c.extend(b"\x26\x00\x00\x00\x00\x00")
+    c.extend(struct.pack("<HH", 0x0113, len(mth_bytes)))
+    c.extend(b"\x23\x11\x28\x3b")
+    f2 = len(c)
+    c.extend(b"\x26\x01\x00\x00\x00\x00")
+    c.extend(b"\x22\x02\xa3\x19") # String
+    c.extend(b"\x70\x20\xd5\x76\x02\x00")
+    c.extend(b"\x71\x10\xe1\x75\x02\x00") # Class.forName -> v0
+    c.extend(b"\x0c\x00")
+    c.extend(b"\x22\x02\xa3\x19")
+    c.extend(b"\x70\x20\xd5\x76\x12\x00")
+    n_args = len(arg_regs)
+    c.extend(bytes([0x12, (n_args << 4) | 1]))
+    c.extend(b"\x23\x13\xdc\x3b") # [Class
+    if n_args > 0:
+        c.extend(b"\x1c\x04\x95\x19") # Object.class
+        for idx_a in range(n_args):
+            c.extend(bytes([0x12, (idx_a << 4) | 1]))
+            c.extend(bytes([0x4d, 0x04, 0x03, 0x01]))
+    c.extend(b"\x6e\x30\xf6\x75\x20\x03") # Class.getMethod -> v0
+    c.extend(b"\x0c\x00")
+    c.extend(bytes([0x12, (n_args << 4) | 1]))
+    c.extend(b"\x23\x12\xe4\x3b") # [Object
+    for idx_a, reg in enumerate(arg_regs):
+        c.extend(bytes([0x12, (idx_a << 4) | 1]))
+        c.extend(bytes([0x4d, reg, 0x02, 0x01]))
+    c.extend(b"\x12\x01")
+    c.extend(b"\x6e\x30\xaf\x77\x10\x02") # Method.invoke
+    if ret_kind == "void":
+        c.extend(b"\x0e\x00")
+    else:
+        c.extend(b"\x0c\x00")
+        if ret_kind == "int":
+            c.extend(b"\x1f\x00\x88\x19") # check-cast v0, Integer
+            c.extend(b"\x38\x00\x07\x00") # if-eqz v0, +7 (return -1)
+            c.extend(b"\x6e\x10\x4e\x76\x00\x00") # Integer.intValue()I
+            c.extend(b"\x0a\x00")
+            c.extend(b"\x0f\x00")
+            c.extend(b"\x12\xf0") # const/4 v0, -1
+            c.extend(b"\x0f\x00")
+        else:
+            c.extend(b"\x11\x00")
+    if len(c) % 4 != 0:
+        c.extend(b"\x00\x00")
+    assert len(c) % 4 == 0
+    c[f1 + 2 : f1 + 6] = struct.pack("<i", (len(c) - f1) // 2)
+    a1 = bytearray(b"\x00\x03\x01\x00" + struct.pack("<I", len(cls_bytes)) + cls_bytes)
+    while len(a1) % 4 != 0:
+        a1.append(0)
+    c.extend(a1)
+    assert len(c) % 4 == 0
+    c[f2 + 2 : f2 + 6] = struct.pack("<i", (len(c) - f2) // 2)
+    a2 = bytearray(b"\x00\x03\x01\x00" + struct.pack("<I", len(mth_bytes)) + mth_bytes)
+    while len(a2) % 4 != 0:
+        a2.append(0)
+    c.extend(a2)
+    return c
+
+# Helper A: FileLog.dumpANR (mid=0xb264, mo=0x14b3e0, code=0x4e37c8, isz=105) -> S.c(Object)I
+assert struct.unpack_from("<HHI", dex1, 0x14b3e0) == (8821, 9150, 60823)
+struct.pack_into("<H", dex1, 0x14b3e2, 0x01ab) # (Ljava/lang/Object;)I
+orig_danr_hdr = struct.unpack_from("<HHHHII", dex1, 0x4e37c8)
+assert orig_danr_hdr[:4] == (8, 0, 2, 0) and orig_danr_hdr[5] == 105, orig_danr_hdr
+struct.pack_into("<HHHHII", dex1, 0x4e37c8, 7, 1, 3, 0, 0, 105)
+code_svg_c = build_dex1_call_S("c", [5], ret_kind="int", prefix=b"\x07\x65")
+assert len(code_svg_c) <= 210, len(code_svg_c)
+code_svg_c.extend(b"\x00" * (210 - len(code_svg_c)))
+dex1[0x4e37d8 : 0x4e37d8 + 210] = code_svg_c
+
+# Helper B: NotificationCenter.diffObserverDumps (mid=0xd016, mo=0x15a170, code=0x57c038, isz=165) -> original canPreviewDocument(Document)Z
+assert struct.unpack_from("<HHI", dex1, 0x15a170) == (10428, 10663, 60313)
+struct.pack_into("<H", dex1, 0x15a172, 0x46eb) # (Lorg/telegram/tgnet/TLRPC$Document;)Z
+orig_cpd_hdr = struct.unpack_from("<HHHHII", dex1, 0x2d3b6c)
+assert orig_cpd_hdr == (6, 1, 2, 0, orig_cpd_hdr[4], 129)
+orig_cpd_body = bytes(dex1[0x2d3b7c : 0x2d3b7c + 258])
+struct.pack_into("<HHHHII", dex1, 0x57c038, 6, 1, 2, 0, 0, 165)
+dex1[0x57c048 : 0x57c048 + 330] = orig_cpd_body + b"\x00" * (330 - len(orig_cpd_body))
+
+# Hook 1a: MessageObject.canPreviewDocument(Document)Z (0x2d3b6c)
+new_cpd = bytearray.fromhex("71 10 64 b2 05 00 0a 00 3a 00 03 00 0f 00 71 10 16 d0 05 00 0a 00 0f 00")
+new_cpd.extend(b"\x00" * (258 - len(new_cpd)))
+dex1[0x2d3b7c : 0x2d3b7c + 258] = new_cpd
+
+# Helper C: AndroidUtilities.printLayoutRequestedChain (mid=0xaab4, mo=0x147660, code=0x4cc544, isz=133) -> S.d(Object)Object
+assert struct.unpack_from("<HHI", dex1, 0x147660) == (8478, 10690, 81702)
+struct.pack_into("<H", dex1, 0x147662, 0x13fd) # (Ljava/lang/Object;)Ljava/lang/Object;
+struct.pack_into("<HHHHII", dex1, 0x4cc544, 7, 1, 3, 0, 0, 133)
+code_svg_d = build_dex1_call_S("d", [5], ret_kind="object", prefix=b"\x07\x65")
+assert len(code_svg_d) <= 266, len(code_svg_d)
+code_svg_d.extend(b"\x00" * (266 - len(code_svg_d)))
+dex1[0x4cc554 : 0x4cc554 + 266] = code_svg_d
+
+# Hook 1b: ImageLoader$CacheOutTask.run() 0x2bef5a..0x2bef86 (44B, keep 0x004f..0x0053 catch handler intact!) handle imageType 5 (ThemePreview) & 6 (SVG)
+assert dex1[0x2bef5a : 0x2bef64] == bytes.fromhex("52 03 d9 32 12 54 33 43 1d 00")
+assert dex1[0x2bef86 : 0x2bef90] == bytes.fromhex("0d 00 71 10 6a b2 00 00 12 05")
+new_cot = bytearray.fromhex("52 03 d9 32 12 54 32 43 05 00 12 64 33 43 1a 00 71 10 b4 aa 00 00 0c 05 1f 05 f0 00 28 0d")
+assert len(new_cot) == 30
+new_cot.extend(b"\x00" * (44 - len(new_cot)))
+dex1[0x2bef5a : 0x2bef86] = new_cot
+
+# Helper D: AndroidUtilities.adjustHueColorMatrix (mid=0xa999, mo=0x146d88, code=0x4caa6c, isz=207) -> original ImageLocation.getForDocument(Document)
+assert struct.unpack_from("<HHI", dex1, 0x146d88) == (8478, 10466, 54189)
+struct.pack_into("<H", dex1, 0x146d8a, 0x1fcd) # (Lorg/telegram/tgnet/TLRPC$Document;)Lorg/telegram/messenger/ImageLocation;
+orig_gfd_hdr = struct.unpack_from("<HHHHII", dex1, 0x2c0e44)
+assert orig_gfd_hdr == (4, 1, 2, 0, orig_gfd_hdr[4], 64)
+orig_gfd_body = bytes(dex1[0x2c0e54 : 0x2c0e54 + 128])
+struct.pack_into("<HHHHII", dex1, 0x4caa6c, 4, 1, 2, 0, 0, 207)
+dex1[0x4caa7c : 0x4caa7c + 414] = orig_gfd_body + b"\x00" * (414 - len(orig_gfd_body))
+
+# Hook 1c: ImageLocation.getForDocument(Document) (0x2c0e44): call original, then set imageType=6 if SVG <= 16MB
+new_gfd = bytearray.fromhex("71 10 99 a9 03 00 0c 00 38 00 0c 00 71 10 64 b2 03 00 0a 01 12 12 33 21 05 00 12 61 59 01 34 33 11 00")
+# wait: fix branch target: 0004(38 00 0c 00)->0010, 000b(33 21 05 00)->0010, 000d(12 61), 000e(59 01 34 33), 0010(11 00) -> 34 bytes = 17 units!
+assert len(new_gfd) == 34
+new_gfd.extend(b"\x00" * (128 - len(new_gfd)))
+dex1[0x2c0e54 : 0x2c0e54 + 128] = new_gfd
+print("Applied SVG document preview core patches (MessageObject, CacheOutTask, ImageLocation) in classes.dex")
+
+# Surgical patch 4 (exteraGram 13.2.2): Tablet two-pane mode in wide split-screen & desktop windows
+# Repurpose 0-caller AndroidUtilities.formatVideoDurationFast (mid=0xa9fe, mo=0x1470b0, code=0x4c8b90, isz=44) -> ()Z
+assert struct.unpack_from("<HHI", dex1, 0x1470b0) == (8478, 5445, 62974)
+assert struct.unpack_from("<HHHHII", dex1, 0x4c8b90)[:4] == (6, 2, 2, 0)
+assert struct.unpack_from("<I", dex1, 0x4c8b9c)[0] == 44
+assert dex1[0x4c8ba0 : 0x4c8ba8] == bytes.fromhex("22 00 a5 19 70 10 1e 77")
+struct.pack_into("<H", dex1, 0x1470b2, 0x43a2) # ()Z
+struct.pack_into("<HHHHII", dex1, 0x4c8b90, 2, 0, 1, 0, 0, 44)
+code_ttp = bytearray.fromhex(
+    "63 00 c6 2d "             # 0000: sget-boolean v0, AndroidUtilities.isInMultiwindow
+    "38 00 10 00 "             # 0002: if-eqz v0, 0012
+    "62 00 bd 2d "             # 0004: sget-object v0, AndroidUtilities.displaySize
+    "52 00 6d 00 "             # 0006: iget v0, v0, Point.x
+    "15 01 2d 44 "             # 0008: const/high16 v1, 692.0f (dp(320)+dp(12)+dp(360))
+    "71 10 cc a9 01 00 "       # 000a: invoke-static {v1}, AndroidUtilities.dp(F)I
+    "0a 01 "                   # 000d: move-result v1
+    "35 10 12 00 "             # 000e: if-ge v0, v1, 0020 (true if v0 >= v1; 0x35 = if-ge jumps when v0 >= v1!)
+    "12 00 0f 00 "             # 0010: return false
+    "71 00 7a aa 00 00 "       # 0012: invoke-static {}, AndroidUtilities.isSmallTablet()Z
+    "0a 00 "                   # 0015: move-result v0
+    "38 00 0a 00 "             # 0016: if-eqz v0, 0020
+    "62 00 bd 2d "             # 0018: sget-object v0, AndroidUtilities.displaySize
+    "52 01 6d 00 "             # 001a: iget v1, v0, Point.x
+    "52 00 6e 00 "             # 001c: iget v0, v0, Point.y
+    "37 01 04 00 "             # 001e: if-le v1, v0, 0022 (wait: 0x37 = if-le jumps when v1 <= v0 -> 0022 false!)
+    "12 10 0f 00 "             # 0020: return true
+    "12 00 0f 00"              # 0022: return false
+)
+assert len(code_ttp) == 72
+code_ttp.extend(b"\x00" * (88 - len(code_ttp)))
+dex1[0x4c8ba0 : 0x4c8ba0 + 88] = code_ttp
+# Hook AndroidUtilities.isTabletTwoPane()Z (0x4c5a34, isz=22 = 44B)
+assert dex1[0x4c5a44 : 0x4c5a4c] == bytes.fromhex("63 00 c6 2d 39 00 12 00")
+new_ttp = bytearray.fromhex("71 00 fe a9 00 00 0a 00 0f 00")
+new_ttp.extend(b"\x00" * (44 - len(new_ttp)))
+dex1[0x4c5a44 : 0x4c5a44 + 44] = new_ttp
+print("Applied wide-window tablet two-pane patch (AndroidUtilities.isTabletTwoPane) in classes.dex")
+
+# Surgical patch 5 (exteraGram 13.2.2): NotificationAvatars initials fallback for chats without downloaded avatar file
+# Repurpose 0-caller AndroidUtilities.formatVideoDuration (mid=0xa9fd, mo=0x1470a8, code=0x4c8a48, isz=156) -> S.a(Object,Object,Object,Object)V
+assert struct.unpack_from("<HHI", dex1, 0x1470a8) == (8478, 5445, 62973)
+assert struct.unpack_from("<HHHHII", dex1, 0x4c8a48)[:4] == (13, 2, 6, 0)
+assert struct.unpack_from("<I", dex1, 0x4c8a54)[0] == 156
+assert dex1[0x4c8a58 : 0x4c8a60] == bytes.fromhex("d3 c0 10 0e db 01 0c 3c")
+struct.pack_into("<H", dex1, 0x1470aa, 0x3243) # (Object, Object, Object, Object)V
+struct.pack_into("<HHHHII", dex1, 0x4c8a48, 13, 4, 3, 0, 0, 156)
+code_na = build_dex1_call_S("a", [5, 6, 7, 8], ret_kind="void", prefix=b"\x07\x95\x07\xa6\x07\xb7\x07\xc8")
+assert len(code_na) <= 312, len(code_na)
+code_na.extend(b"\x00" * (312 - len(code_na)))
+dex1[0x4c8a58 : 0x4c8a58 + 312] = code_na
+# Hook NotificationsController.showExtraNotifications chat avatar block (0x3217f2..0x321814, 34B, zero interior branches)
+assert dex1[0x3217f2 : 0x321814] == bytes.fromhex(
+    "38 03 11 00 6e 10 18 75 03 00 0a 07 38 07 0b 00 60 07 96 00 13 05 1c 00 34 57 05 00 71 40 41 d1 fe 03"
+)
+new_na_hook = bytearray.fromhex("08 07 53 00 71 40 fd a9 17 03")
+new_na_hook.extend(b"\x00" * (34 - len(new_na_hook)))
+dex1[0x3217f2 : 0x321814] = new_na_hook
+print("Applied NotificationAvatars patch (chat initials fallback + passcode guard) in classes.dex")
 
 
 # Package name replacement in dex1
@@ -316,7 +665,8 @@ dex1[str58093_off : str58093_off + 21] = new_entry
 
 # Anti-Rebrand Sabotage Suppression & M.run payload injection (neutralize sabotage and host memory purge)
 assert dex1[0x3374ac : 0x3374ac + 12] == bytes.fromhex('62 00 21 23 71 10 43 df 00 00 0e 00')
-dex1[0x3374ac : 0x3374ac + 12] = bytes.fromhex('0e 00 00 00 00 00 00 00 00 00 00 00') # return-void + NOPs for yyy7.o
+# Repurpose yyy7.o() (called from PhotoViewer.openPhoto) -> LocaleUtils.getActionBarTitle(0) -> NfGramVideoQuality.scheduleAttach()
+dex1[0x3374ac : 0x3374ac + 12] = bytes.fromhex('12 00 71 10 c8 3b 00 00 0e 00 00 00')
 
 assert dex1[0x3374c8 : 0x3374c8 + 2] == bytes.fromhex('14 00')
 
@@ -389,7 +739,216 @@ print("Applied Custom Header Title + Snow/SantaHat overlay sync hook in classes.
 
 dex1[12:32] = hashlib.sha1(dex1[32:]).digest()
 dex1[8:12] = struct.pack("<I", zlib.adler32(dex1[12:]) & 0xFFFFFFFF)
-print("classes.dex patched and verified!")
+dex1_uni = bytes(dex1)
+print("classes.dex (universal) patched and verified!")
+
+# Build arm64-only classes.dex with direct ACC_NATIVE Rust bindings for Utilities hashes/hex,
+# SvgHelper (decompress/doPath), and Emoji.fixEmoji. (Universal APK keeps Java fallback for v7a.)
+dex1_arm64 = bytearray(dex1)
+
+def _read_uleb(buf, p):
+    res = 0
+    shift = 0
+    while True:
+        v = buf[p]
+        p += 1
+        res |= (v & 0x7F) << shift
+        if not (v & 0x80):
+            return res, p
+        shift += 7
+
+def _enc_uleb(val):
+    out = bytearray()
+    while True:
+        b = val & 0x7F
+        val >>= 7
+        if val:
+            out.append(b | 0x80)
+        else:
+            out.append(b)
+            return bytes(out)
+
+# 1. Prepend `try { System.loadLibrary("nfgram_rust"); } catch (Throwable) {}` to Utilities.<clinit>
+#    by extending into the vacated Utilities.MD5 code_item immediately after it (0x3321e4..0x3323c4).
+assert dex1_arm64[0x3321e4 : 0x3321f4] == bytes.fromhex("03 00 00 00 03 00 01 00 76 e6 61 00 93 00 00 00")
+orig_clinit_insns = bytes(dex1_arm64[0x3321f4 : 0x3321f4 + 294])
+assert orig_clinit_insns[-2:] == bytes.fromhex("0e 00")
+assert dex1_arm64[0x33231c : 0x33232c] == bytes.fromhex("72 00 00 00 1b 00 01 00 01 01 ff 32 8e 01 00 00")
+prefix = bytearray()
+prefix.extend(bytes.fromhex("13 00 0b 00"))          # 0000: const/16 v0, 11
+prefix.extend(bytes.fromhex("23 00 28 3b"))          # 0002: new-array v0, v0, [B (type@3b28)
+prefix.extend(b"\x26\x00" + struct.pack("<i", 0xa0)) # 0004: fill-array-data v0, +0xa0 (-> 0x00a4)
+prefix.extend(bytes.fromhex("22 01 a3 19"))          # 0007: new-instance v1, String (type@19a3)
+prefix.extend(bytes.fromhex("70 20 d5 76 01 00"))    # 0009: String.<init>(v1, v0)
+prefix.extend(bytes.fromhex("71 10 48 77 01 00"))    # 000c: System.loadLibrary(v1)
+prefix.extend(bytes.fromhex("28 02"))                # 000f: goto 0x0011
+prefix.extend(bytes.fromhex("0d 00"))                # 0010: move-exception v0 (handler for try #0)
+assert len(prefix) == 34  # 0x11 code units
+
+lib_bytes = b"nfgram_rust"
+lib_payload = bytearray(b"\x00\x03\x01\x00" + struct.pack("<I", len(lib_bytes)) + lib_bytes)
+while len(lib_payload) % 4 != 0:
+    lib_payload.append(0)
+assert len(lib_payload) == 20
+
+# Extend insns with NOP words AFTER lib_payload so the merged code_item spans
+# 0x3321e4..0x3323c4 exactly (zero gap), and decrement map_list TYPE_CODE_ITEM count by 1.
+# Layout: header(16) + insns(440) + tries(16) + handlers(8) = 480 bytes.
+new_clinit_insns = prefix + orig_clinit_insns + lib_payload
+assert len(new_clinit_insns) == 348
+new_clinit_insns.extend(b"\x00\x00" * ((440 - len(new_clinit_insns)) // 2))
+assert len(new_clinit_insns) == 440  # 220 code units, 4-byte aligned
+
+new_clinit_block = bytearray()
+new_clinit_block.extend(struct.pack("<HHHHII", 3, 0, 3, 2, 0, len(new_clinit_insns) // 2))
+new_clinit_block.extend(new_clinit_insns)
+# tries: try #0 [0x0000..0x000f) -> catch-all @ 0x0010; try #1 [0x0083..0x009e) -> Throwable @ 0x009f
+new_clinit_block.extend(struct.pack("<IHH", 0x0000, 0x000f, 0x0001))
+new_clinit_block.extend(struct.pack("<IHH", 0x0083, 0x001b, 0x0003))
+# encoded_catch_handler_list: count=2; #0: catch-all (0, addr 0x10); #1: Throwable (1, type 0x197f, addr 0x9f)
+new_clinit_block.extend(b"\x02")
+new_clinit_block.extend(b"\x00" + _enc_uleb(0x10))
+new_clinit_block.extend(b"\x01" + _enc_uleb(0x197F) + _enc_uleb(0x9F))
+assert len(new_clinit_block) == (0x3323c4 - 0x3321e4)
+dex1_arm64[0x3321e4 : 0x3323c4] = new_clinit_block
+
+# Decrement TYPE_CODE_ITEM (0x2001) count in map_list by 1 (Utilities.MD5 merged into Utilities.<clinit>)
+_map_off_pre = struct.unpack_from("<I", dex1_arm64, 0x34)[0]
+_map_sz_pre = struct.unpack_from("<I", dex1_arm64, _map_off_pre)[0]
+for _mi in range(_map_sz_pre):
+    _mt, _, _mc, _mo = struct.unpack_from("<HHII", dex1_arm64, _map_off_pre + 4 + _mi * 12)
+    if _mt == 0x2001:
+        struct.pack_into("<I", dex1_arm64, _map_off_pre + 4 + _mi * 12 + 4, _mc - 1)
+        break
+
+# 2. Ensure Utilities.<clinit> runs right after tmessages.49 loads in NativeLoader.initNativeLibs
+#    (replaces dead BuildVars.LOGS_ENABLED logging branch at 0x315f84..0x315f9a).
+assert dex1_arm64[0x315f84 : 0x315f9a] == bytes.fromhex(
+    "63 04 c8 2e 38 04 0e 00 1b 04 f1 23 01 00 71 10 62 b2 04 00 28 06"
+)
+dex1_arm64[0x315f84 : 0x315f9a] = bytes.fromhex("62 04 f8 83") + b"\x00" * 16 + bytes.fromhex("28 06")
+
+# 3. Flip 18 Java methods in Utilities, SvgHelper, Emoji to ACC_NATIVE (code_off = 0)
+#    via compacted class_data_item section rewrite (0xa6d68b..0xad86b6).
+_str_sz, _str_off, _typ_sz, _typ_off, _pro_sz, _pro_off, _fld_sz, _fld_off, _mth_sz, _mth_off, _cls_sz, _cls_off = struct.unpack_from("<IIIIIIIIIIII", dex1_arm64, 56)
+
+def _d_str(idx):
+    off = struct.unpack_from("<I", dex1_arm64, _str_off + idx * 4)[0]
+    _, off = _read_uleb(dex1_arm64, off)
+    return dex1_arm64[off : dex1_arm64.index(0, off)].decode("utf-8", "replace")
+
+def _d_type(idx):
+    return _d_str(struct.unpack_from("<I", dex1_arm64, _typ_off + idx * 4)[0])
+
+def _d_proto(idx):
+    _, ret_idx, params_off = struct.unpack_from("<III", dex1_arm64, _pro_off + idx * 12)
+    params = []
+    if params_off != 0:
+        sz = struct.unpack_from("<I", dex1_arm64, params_off)[0]
+        for k in range(sz):
+            params.append(_d_type(struct.unpack_from("<H", dex1_arm64, params_off + 4 + k * 2)[0]))
+    return f"({''.join(params)}){_d_type(ret_idx)}"
+
+def _d_method_sig(mid):
+    ci, pi, ni = struct.unpack_from("<HHI", dex1_arm64, _mth_off + mid * 8)
+    return f"{_d_str(ni)}:{_d_proto(pi)}"
+
+NATIVE_TARGETS = {
+    "Lorg/telegram/messenger/Utilities;": {
+        "MD5:(Ljava/lang/String;)Ljava/lang/String;",
+        "SHA256:(Ljava/lang/String;)Ljava/lang/String;",
+        "bytesToHex:([B)Ljava/lang/String;",
+        "hexToBytes:(Ljava/lang/String;)[B",
+        "computeSHA1:([B)[B",
+        "computeSHA1:([BII)[B",
+        "computeSHA1:(Ljava/nio/ByteBuffer;)[B",
+        "computeSHA1:(Ljava/nio/ByteBuffer;II)[B",
+        "computeSHA256:([B)[B",
+        "computeSHA256:([BIJ)[B",
+        "computeSHA256:([[B)[B",
+        "computeSHA256:([BIILjava/nio/ByteBuffer;II)[B",
+        "computeSHA512:([B)[B",
+        "computeSHA512:([B[B)[B",
+        "computeSHA512:([B[B[B)[B",
+    },
+    "Lorg/telegram/messenger/SvgHelper;": {
+        "decompress:([B)Ljava/lang/String;",
+        "doPath:(Ljava/lang/String;)Landroid/graphics/Path;",
+    },
+    "Lorg/telegram/messenger/Emoji;": {
+        "fixEmoji:(Ljava/lang/String;)Ljava/lang/String;",
+    },
+}
+
+_map_off = struct.unpack_from("<I", dex1_arm64, 0x34)[0]
+_map_sz = struct.unpack_from("<I", dex1_arm64, _map_off)[0]
+_map_items = sorted(
+    (struct.unpack_from("<I", dex1_arm64, _map_off + 4 + i * 12 + 8)[0],
+     struct.unpack_from("<H", dex1_arm64, _map_off + 4 + i * 12)[0])
+    for i in range(_map_sz)
+)
+_cd_idx = [k for k, (_, t) in enumerate(_map_items) if t == 0x2000][0]
+_cd_start = _map_items[_cd_idx][0]
+_cd_end = _map_items[_cd_idx + 1][0]
+
+_cd_entries = []
+for i in range(_cls_sz):
+    cdo = struct.unpack_from("<I", dex1_arm64, _cls_off + i * 32 + 24)[0]
+    if cdo != 0:
+        ci = struct.unpack_from("<I", dex1_arm64, _cls_off + i * 32)[0]
+        _cd_entries.append((cdo, i, _d_type(ci)))
+_cd_entries.sort()
+
+_new_cd_sec = bytearray()
+_flipped = 0
+for cdo, cls_idx, cname in _cd_entries:
+    p = cdo
+    sf, p = _read_uleb(dex1_arm64, p)
+    if_, p = _read_uleb(dex1_arm64, p)
+    dm, p = _read_uleb(dex1_arm64, p)
+    vm, p = _read_uleb(dex1_arm64, p)
+    item = bytearray()
+    item.extend(_enc_uleb(sf))
+    item.extend(_enc_uleb(if_))
+    item.extend(_enc_uleb(dm))
+    item.extend(_enc_uleb(vm))
+    for _ in range(sf + if_):
+        a, p = _read_uleb(dex1_arm64, p)
+        b, p = _read_uleb(dex1_arm64, p)
+        item.extend(_enc_uleb(a))
+        item.extend(_enc_uleb(b))
+    mid = 0
+    targets = NATIVE_TARGETS.get(cname)
+    for _ in range(dm):
+        d, p = _read_uleb(dex1_arm64, p)
+        mid += d
+        fl, p = _read_uleb(dex1_arm64, p)
+        co, p = _read_uleb(dex1_arm64, p)
+        if targets is not None and _d_method_sig(mid) in targets:
+            fl |= 0x0100  # ACC_NATIVE
+            co = 0
+            _flipped += 1
+        item.extend(_enc_uleb(d))
+        item.extend(_enc_uleb(fl))
+        item.extend(_enc_uleb(co))
+    for _ in range(vm):
+        d, p = _read_uleb(dex1_arm64, p)
+        fl, p = _read_uleb(dex1_arm64, p)
+        co, p = _read_uleb(dex1_arm64, p)
+        item.extend(_enc_uleb(d))
+        item.extend(_enc_uleb(fl))
+        item.extend(_enc_uleb(co))
+    struct.pack_into("<I", dex1_arm64, _cls_off + cls_idx * 32 + 24, _cd_start + len(_new_cd_sec))
+    _new_cd_sec.extend(item)
+
+assert _flipped == 18, f"Expected 18 methods flipped to ACC_NATIVE, got {_flipped}"
+assert len(_new_cd_sec) <= (_cd_end - _cd_start)
+dex1_arm64[_cd_start : _cd_start + len(_new_cd_sec)] = _new_cd_sec
+dex1_arm64[_cd_start + len(_new_cd_sec) : _cd_end] = b"\x00" * (_cd_end - (_cd_start + len(_new_cd_sec)))
+
+dex1_arm64[12:32] = hashlib.sha1(dex1_arm64[32:]).digest()
+dex1_arm64[8:12] = struct.pack("<I", zlib.adler32(dex1_arm64[12:]) & 0xFFFFFFFF)
+print(f"classes.dex (arm64) patched with {_flipped} direct ACC_NATIVE Rust bindings!")
 
 # -------------------------------------------------------------
 # 2. Patch classes4.dex: GitHub Release Updater Reflection Hook
@@ -526,11 +1085,13 @@ def build_dex4_static_call(method_name, arg_regs, ret_string=False):
         c.extend(b"\x0e\x00") # return-void
     if len(c) % 4 != 0:
         c.extend(b"\x00\x00")
+    assert len(c) % 4 == 0
     c[f1 + 2 : f1 + 6] = struct.pack("<i", (len(c) - f1) // 2)
     a1 = bytearray(b"\x00\x03\x01\x00" + struct.pack("<I", len(cls_bytes)) + cls_bytes)
     while len(a1) % 4 != 0:
         a1.append(0)
     c.extend(a1)
+    assert len(c) % 4 == 0
     c[f2 + 2 : f2 + 6] = struct.pack("<i", (len(c) - f2) // 2)
     a2 = bytearray(b"\x00\x03\x01\x00" + struct.pack("<I", len(mth_bytes)) + mth_bytes)
     while len(a2) % 4 != 0:
@@ -589,6 +1150,198 @@ while len(hook_fill_lbl) < 24:
 dex4[0x4177a6 : 0x4177be] = hook_fill_lbl
 print("Applied AppearancePreferencesActivity Custom Header Title ('Свой текст') in classes4.dex")
 
+# AppIconsActivity custom "+" icon tile (gallery picker + pinned home-screen shortcut)
+# Repurpose unused UpdaterUtils.showInstallDialog (0x43ac0c, regs=13, ins=1, outs=7, tries=0, insns=227=454B)
+# Change access_flags PRIVATE STATIC (0x0a) -> PUBLIC STATIC (0x09) so AppIconsActivity can invoke it without IllegalAccessError
+assert dex4[0x87fd1c] == 0x0a
+dex4[0x87fd1c] = 0x09
+assert dex4[0x43ac0c : 0x43ac14] == bytes.fromhex("0d 00 01 00 07 00 00 00")
+code_ci = build_dex4_static_call("ci", [])
+assert len(code_ci) <= 454
+while len(code_ci) < 454:
+    code_ci.extend(b"\x00\x00")
+dex4[0x43ac1c : 0x43ac1c + 454] = code_ci
+# Hook AppIconsActivity.createView 0x31ba04 (replaces setDrawSelection(false); restored inside NfGramCustomIcon.attachToFragment)
+assert dex4[0x31ba04 : 0x31ba0a] == bytes.fromhex("6e 20 a7 fb 12 00")
+dex4[0x31ba04 : 0x31ba0a] = bytes.fromhex("71 10 6b 9a 01 00")
+print("Applied AppIconsActivity custom photo icon hook in classes4.dex")
+
+# Surgical patch 2 (exteraGram 13.2.2): Inline math superscript powers (⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻) in MathExpression
+def build_dex4_call_S_e(arg0_reg, arg1_reg):
+    cls_bytes = b"com.red.nfgram.chat.S"
+    mth_bytes = b"e"
+    c = bytearray()
+    c.extend(struct.pack("<HH", 0x0013, len(cls_bytes)))
+    c.extend(b"\x23\x00\x06\x37") # [B
+    f1 = len(c)
+    c.extend(b"\x26\x00\x00\x00\x00\x00")
+    c.extend(struct.pack("<HH", 0x0113, len(mth_bytes)))
+    c.extend(b"\x23\x11\x06\x37")
+    f2 = len(c)
+    c.extend(b"\x26\x01\x00\x00\x00\x00")
+    c.extend(b"\x22\x02\x86\x31") # String
+    c.extend(b"\x70\x20\xd5\xed\x02\x00")
+    c.extend(b"\x71\x10\xfc\xec\x02\x00") # Class.forName -> v0
+    c.extend(b"\x0c\x00")
+    c.extend(b"\x22\x02\x86\x31")
+    c.extend(b"\x70\x20\xd5\xed\x12\x00")
+    c.extend(b"\x12\x21") # const/4 v1, 2
+    c.extend(b"\x23\x13\x09\x39") # [Class
+    c.extend(b"\x1c\x04\x7b\x31") # Object.class
+    c.extend(b"\x12\x01\x4d\x04\x03\x01")
+    c.extend(b"\x12\x11\x4d\x04\x03\x01")
+    c.extend(b"\x6e\x30\x0d\xed\x20\x03") # Class.getMethod -> v0
+    c.extend(b"\x0c\x00")
+    c.extend(b"\x12\x21")
+    c.extend(b"\x23\x12\x0f\x39") # [Object
+    c.extend(bytes([0x12, 0x01, 0x4d, arg0_reg, 0x02, 0x01]))
+    c.extend(bytes([0x12, 0x11, 0x4d, arg1_reg, 0x02, 0x01]))
+    c.extend(b"\x12\x01")
+    c.extend(b"\x6e\x30\x86\xee\x10\x02") # Method.invoke
+    c.extend(b"\x0c\x00\x11\x00")
+    if len(c) % 4 != 0:
+        c.extend(b"\x00\x00")
+    assert len(c) % 4 == 0
+    c[f1 + 2 : f1 + 6] = struct.pack("<i", (len(c) - f1) // 2)
+    a1 = bytearray(b"\x00\x03\x01\x00" + struct.pack("<I", len(cls_bytes)) + cls_bytes)
+    while len(a1) % 4 != 0:
+        a1.append(0)
+    c.extend(a1)
+    assert len(c) % 4 == 0
+    c[f2 + 2 : f2 + 6] = struct.pack("<i", (len(c) - f2) // 2)
+    a2 = bytearray(b"\x00\x03\x01\x00" + struct.pack("<I", len(mth_bytes)) + mth_bytes)
+    while len(a2) % 4 != 0:
+        a2.append(0)
+    c.extend(a2)
+    return c
+
+# Helper A: PluginMetadataEntity.copy$default (mid=0x8892, mo=0x10d0d0, code=0x3e6d60, isz=168) -> S.e(Object, Object)Object
+assert struct.unpack_from("<HHI", dex4, 0x10d0d0) == (6357, 4016, 39973)
+struct.pack_into("<H", dex4, 0x10d0d2, 0x1a9e) # (Object, Object)Object
+struct.pack_into("<HHHHII", dex4, 0x3e6d60, 9, 2, 3, 0, 0, 168)
+code_me = bytearray(b"\x07\x75\x07\x86") # v5=v7, v6=v8
+code_me.extend(build_dex4_call_S_e(5, 6))
+assert len(code_me) <= 336, len(code_me)
+code_me.extend(b"\x00" * (336 - len(code_me)))
+dex4[0x3e6d70 : 0x3e6d70 + 336] = code_me
+
+# Helper B: PluginRepositoryEntity.copy$default (mid=0x88b5, mo=0x10d1e8, code=0x3e7608, isz=117) -> isColonOrSuperscriptOrSqOrVs(C)Z
+assert struct.unpack_from("<HHI", dex4, 0x10d1e8) == (6359, 4019, 39973)
+struct.pack_into("<H", dex4, 0x10d1ea, 0x3e96) # (C)Z
+struct.pack_into("<HHHHII", dex4, 0x3e7608, 2, 1, 0, 0, 0, 117)
+code_is_sup = bytearray.fromhex(
+    "13 00 3a 00 32 01 1f 00 "   # 0000: ':' -> 0021
+    "13 00 b2 00 32 01 1b 00 "   # 0004: '²' -> 0021
+    "13 00 b3 00 32 01 17 00 "   # 0008: '³' -> 0021
+    "13 00 b9 00 32 01 13 00 "   # 000c: '¹' -> 0021
+    "13 00 70 20 32 01 0f 00 "   # 0010: '⁰' -> 0021
+    "14 00 0f fe 00 00 32 01 0a 00 " # 0014: U+FE0F -> 0021
+    "13 00 74 20 34 01 08 00 "   # 0019: < '⁴' -> 0023 (false)
+    "13 00 7b 20 36 01 04 00 "   # 001d: > '⁻' -> 0023 (false)
+    "12 10 0f 00 "               # 0021: return true
+    "12 00 0f 00"                # 0023: return false
+)
+assert len(code_is_sup) == 74
+code_is_sup.extend(b"\x00" * (234 - len(code_is_sup)))
+dex4[0x3e7618 : 0x3e7618 + 234] = code_is_sup
+
+# Hook 2a: MathExpression.evaluate(CharSequence, MathOptions) (0x390ffc, keep tries_size=1 & catch block at 000a..000b so TYPE_CODE_ITEM layout stays exact)
+assert dex4[0x390ffc : 0x39100c] == bytes.fromhex("03 00 03 00 03 00 01 00 40 98 57 00 0c 00 00 00")
+new_eval = bytes.fromhex("71 20 92 88 21 00 0c 00 1f 00 c2 15 11 00 00 00 00 00 00 00 12 00 11 00")
+assert len(new_eval) == 24
+dex4[0x39100c : 0x39100c + 24] = new_eval
+
+# Hook 2b: MathExpression.isExpressionChar(C) (0x390d68..0x390d7a, 18B)
+assert dex4[0x390d68 : 0x390d7a] == bytes.fromhex("13 01 b2 00 32 12 2a 00 14 01 0f fe 00 00 32 12 25 00")
+new_iec = bytes.fromhex("71 10 b5 88 02 00 0a 01 38 01 05 00 28 26 00 00 00 00")
+dex4[0x390d68 : 0x390d7a] = new_iec
+print("Applied MathExpression superscript powers patch (⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻) in classes4.dex")
+
+# Surgical patch 6 (exteraGram 13.2.2): CameraXSession widest back lens selector & CameraLensStops device-marketed ratio snapping
+# Hook 6a: CameraXSession.bindSingleUseCases (0x321adc..0x321aec, 16B; keeps catch target 0x0008 untouched!)
+assert dex4[0x321adc : 0x321aec] == bytes.fromhex("12 00 55 91 81 34 38 01 08 00 62 01 ef 00 28 06")
+dex4[0x321adc : 0x321aec] = bytes.fromhex(
+    "12 00 "             # 0000: const/4 v0, 0
+    "71 20 92 88 09 00 " # 0001: invoke-static {v9, v0}, PluginMetadataEntity.copy$default(v9, null)
+    "0c 01 "             # 0004: move-result-object v1
+    "1f 01 80 02 "       # 0005: check-cast v1, CameraSelector (type@0280)
+    "28 06"              # 0007: goto 000d
+)
+# Hook 6b: CameraLensStops.snapToNiceRatio(F)F (0x31faf0, regs=10, ins=1, outs=1->2, isz=71=142B)
+assert struct.unpack_from("<HHHHII", dex4, 0x31faf0)[:4] == (10, 1, 1, 0)
+assert struct.unpack_from("<I", dex4, 0x31fafc)[0] == 71
+assert dex4[0x31fb00 : 0x31fb0c] == bytes.fromhex("71 10 42 ed 09 00 0a 00 12 01 38 00")
+struct.pack_into("<H", dex4, 0x31faf4, 2) # outs_size: 1 -> 2
+new_snap = bytearray.fromhex(
+    "71 10 46 ed 09 00 " # 0000: Float.valueOf(v9)
+    "0c 00 "             # 0003: move-result-object v0
+    "62 01 fb 80 "       # 0004: sget-object v1, Boolean.TRUE (field@80fb)
+    "71 20 92 88 10 00 " # 0006: invoke-static {v0, v1}, PluginMetadataEntity.copy$default(v0, v1)
+    "0c 00 "             # 0009: move-result-object v0
+    "1f 00 64 31 "       # 000a: check-cast v0, Float (type@3164)
+    "6e 10 3f ed 00 00 " # 000c: invoke-virtual {v0}, Float.floatValue()F (method@ed3f)
+    "0a 00 "             # 000f: move-result v0
+    "0f 00"              # 0010: return v0
+)
+assert len(new_snap) == 34
+new_snap.extend(b"\x00" * (142 - len(new_snap)))
+dex4[0x31fb00 : 0x31fb00 + 142] = new_snap
+print("Applied CameraXSession widest back lens & CameraLensStops Google 5x ratio snap in classes4.dex")
+
+# Surgical patch 7 (exteraGram 13.2.2): Dual-camera tryBindConcurrentCameras + CameraActiveLens + CameraLensSwitcher
+# Hook 7a: CameraXSession.buildPreview tail (0x320d0c..0x320d28, 28B) -> mirror mode + SESSION_CAPTURE_CALLBACK_OPTION + build()
+assert dex4[0x320d0c : 0x320d28] == bytes.fromhex("71 00 e6 59 00 00 0a 02 39 02 05 00 6e 20 cf 09 63 00 6e 10 ce 09 03 00 0c 02 11 02")
+new_bp = bytearray.fromhex(
+    "62 00 fa 80 "       # sget-object v0, Boolean.FALSE (field@80fa)
+    "71 20 92 88 03 00 " # invoke-static {v3, v0}, PluginMetadataEntity.copy$default(v3, v0)
+    "0c 02 "             # move-result-object v2
+    "1f 02 8f 02 "       # check-cast v2, Preview (type@028f)
+    "11 02"              # return-object v2
+)
+assert len(new_bp) == 18
+new_bp.extend(b"\x00" * (28 - len(new_bp)))
+dex4[0x320d0c : 0x320d28] = new_bp
+
+# Hook 7b: CameraXSession.tryBindConcurrentCameras (0x320b70..0x320c3a, keep tries_size=2, stub 0x0024..0x0025, and catch handlers 0x0065..0x0073 intact!)
+assert struct.unpack_from("<HHHHII", dex4, 0x320b60)[:4] == (7, 2, 5, 2)
+assert dex4[0x320b70 : 0x320b78] == bytes.fromhex("62 00 76 34 6e 20 b4 06")
+assert dex4[0x320bb8 : 0x320bbc] == bytes.fromhex("0d 06 28 40") # catch target 0x0024: move-exception v6; goto 0065
+new_tbcc = bytearray.fromhex(
+    "39 06 04 00 "       # 0000: if-nez v6, 0004
+    "62 06 fb 80 "       # 0002: sget-object v6, Boolean.TRUE (field@80fb)
+    "71 20 92 88 65 00 " # 0004: invoke-static {v5, v6}, PluginMetadataEntity.copy$default(v5, v6)
+    "0c 00 "             # 0007: move-result-object v0 (keep v5 as CameraXSession for catch handler 0x0068!)
+    "1f 00 85 02 "       # 0008: check-cast v0, ConcurrentCamera (type@0285)
+    "11 00"              # 000a: return-object v0
+)
+assert len(new_tbcc) == 22
+# Only overwrite 0x0000..0x0023 (0x320b70..0x320bb8 = 72B), leaving catch stub 0x0024..0x0025 (0x320bb8..0x320bbc) and 0x0065..0x0073 untouched!
+new_tbcc.extend(b"\x00" * ((0x320bb8 - 0x320b70) - len(new_tbcc)))
+dex4[0x320b70 : 0x320bb8] = new_tbcc
+
+# Hook 7c: CameraXSession.setZoomRatio(F)V (0x322178, regs=2->4, ins=2, outs=2, isz=9=18B)
+assert struct.unpack_from("<HHHHII", dex4, 0x322178)[:4] == (2, 2, 2, 0)
+assert dex4[0x322188 : 0x32219a] == bytes.fromhex("54 00 7a 34 39 00 03 00 0e 00 72 20 b7 09 10 00 0e 00")
+struct.pack_into("<H", dex4, 0x322178, 4) # regs: 2 -> 4 (incoming now in v2=this, v3=zoom)
+dex4[0x322188 : 0x32219a] = bytes.fromhex(
+    "71 10 46 ed 03 00 " # 0000: Float.valueOf(v3)
+    "0c 00 "             # 0003: move-result-object v0
+    "71 20 92 88 02 00 " # 0004: invoke-static {v2, v0}, PluginMetadataEntity.copy$default(v2, v0)
+    "0e 00 "             # 0007: return-void
+    "00 00"              # 0008: nop
+)
+print("Applied dual-camera tryBindConcurrentCameras + CameraActiveLens + CameraLensSwitcher in classes4.dex")
+
+# Surgical patch 10 (exteraGram 13.2.2): PluginAnalysisSection.getMaxSeverity -> S.e(this, this) (confirm incomplete analysis)
+assert struct.unpack_from("<HHHHII", dex4, 0x402b68)[:4] == (4, 1, 1, 0)
+assert dex4[0x402b78 : 0x402b98] == bytes.fromhex("52 30 00 4f 12 11 12 f2 33 10 0b 00 54 33 fe 4e 38 03 07 00 6e 10 b6 85 03 00 0a 03 0f 03 0f 02")
+struct.pack_into("<H", dex4, 0x402b6c, 2) # outs: 1 -> 2
+new_gms = bytearray.fromhex("71 20 92 88 33 00 0c 00 1f 00 6d 31 6e 10 5b ed 00 00 0a 00 0f 00")
+assert len(new_gms) == 22
+new_gms.extend(b"\x00" * (32 - len(new_gms)))
+dex4[0x402b78 : 0x402b98] = new_gms
+print("Applied incomplete-analysis confirmation patch (PluginAnalysisSection.getMaxSeverity) in classes4.dex")
+
 dex4[12:32] = hashlib.sha1(dex4[32:]).digest()
 dex4[8:12] = struct.pack("<I", zlib.adler32(dex4[12:]) & 0xFFFFFFFF)
 print("classes4.dex patched with GitHub release updater hook and unified settings, verified!")
@@ -617,6 +1370,129 @@ assert dex7[0x346540 : 0x34654c] == bytes.fromhex("71 00 b9 13 00 00 0a 0c 39 0c
 dex7[0x346548 : 0x34654c] = bytes.fromhex("00 00 00 00")
 print("Applied ChatActivity scroll heavy-animation pause/resume patch in classes7.dex")
 
+# Surgical patch 1 (exteraGram 13.2.2): SVG thumbnails in SharedDocumentCell & ChatMessageCell (classes7.dex)
+def build_dex7_call_S_u(arg0_reg, arg1_reg):
+    # Resolves com.red.nfgram.chat.S via arg0.getClass().getClassLoader().loadClass(...)
+    # so we never hit BootClassLoader via Method.invoke(Class.forName).
+    # Uses regs=10 (v0..v7 scratch, arg0_reg=8, arg1_reg=9), outs=4.
+    raw = b"com.red.nfgram.chat.SgetClassLoaderloadClassu"
+    # Slices: S=[0,21), getClassLoader=[21,35), loadClass=[35,44), u=[44,45)
+    c = bytearray()
+    # Guard arg0 == null -> return false
+    c.extend(bytes([0x38, arg0_reg, 0x00, 0x00])) # 0000: if-eqz arg0, ret_false (patched)
+    j_null = 0
+    # v5 = raw byte[]
+    c.extend(struct.pack("<HH", 0x0513, len(raw)))
+    c.extend(b"\x23\x55\x39\x35") # new-array v5, v5, [B (type@3539)
+    f_raw = len(c)
+    c.extend(b"\x26\x05\x00\x00\x00\x00") # fill-array-data v5, +...
+    # v0 = "com.red.nfgram.chat.S"
+    c.extend(b"\x22\x00\xf1\x02") # new-instance v0, String (type@02f1)
+    c.extend(b"\x12\x06\x13\x07\x15\x00") # const/4 v6, 0; const/16 v7, 21
+    c.extend(b"\x70\x40\x98\x0a\x50\x76") # invoke-direct {v0, v5, v6, v7}, String.<init>([BII)V (method@0a98)
+    # v1 = "getClassLoader"
+    c.extend(b"\x22\x01\xf1\x02")
+    c.extend(b"\x13\x06\x15\x00\x13\x07\x0e\x00") # v6=21, v7=14
+    c.extend(b"\x70\x40\x98\x0a\x51\x76") # String.<init>(v1, v5, 21, 14)
+    # v1 = Class.class.getDeclaredMethod("getClassLoader", new Class[0])
+    c.extend(b"\x12\x03\x23\x34\x71\x35") # const/4 v3, 0; new-array v4, v3, [Class (type@3571)
+    c.extend(b"\x1c\x02\xdc\x02") # const-class v2, Class (type@02dc)
+    c.extend(b"\x6e\x30\x4b\x0a\x12\x04\x0c\x01") # v1 = Method getClassLoader (method@0a4b)
+    # v2 = v1.invoke(arg0.getClass(), new Object[0]) -> ClassLoader
+    c.extend(bytes([0x6e, 0x10, 0x91, 0x0a, arg0_reg, 0x00, 0x0c, 0x02])) # arg0.getClass() (method@0a91)
+    c.extend(b"\x23\x34\x73\x35") # new-array v4, v3(0), [Object (type@3573)
+    c.extend(b"\x6e\x30\xf1\x0a\x21\x04\x0c\x02") # Method.invoke(v2, v4) -> v2 (method@0af1)
+    # v1 = "loadClass"
+    c.extend(b"\x22\x01\xf1\x02")
+    c.extend(b"\x13\x06\x23\x00\x13\x07\x09\x00") # v6=35, v7=9
+    c.extend(b"\x70\x40\x98\x0a\x51\x76")
+    # v1 = ClassLoader.class.getDeclaredMethod("loadClass", [String.class])
+    c.extend(b"\x12\x13\x23\x34\x71\x35") # v4 = new Class[1]
+    c.extend(b"\x1c\x06\xf1\x02\x12\x03\x4d\x06\x04\x03") # v4[0] = String.class
+    c.extend(b"\x1c\x06\xdd\x02") # const-class v6, ClassLoader (type@02dd)
+    c.extend(b"\x6e\x30\x4b\x0a\x16\x04\x0c\x01") # v1 = Method loadClass
+    # v0 = v1.invoke(v2, [v0]) -> S.class
+    c.extend(b"\x12\x13\x23\x34\x73\x35\x12\x03\x4d\x00\x04\x03") # v4 = new Object[]{v0}
+    c.extend(b"\x6e\x30\xf1\x0a\x21\x04\x0c\x00") # v0 = cl.loadClass("com.red.nfgram.chat.S")
+    c.extend(b"\x1f\x00\xdc\x02") # check-cast v0, Class
+    # v1 = "u"
+    c.extend(b"\x22\x01\xf1\x02")
+    c.extend(b"\x13\x06\x2c\x00\x12\x17") # v6=44, v7=1
+    c.extend(b"\x70\x40\x98\x0a\x51\x76")
+    # v0 = S.class.getDeclaredMethod("u", [Object, Object])
+    c.extend(b"\x12\x23\x23\x34\x71\x35") # v4 = new Class[2]
+    c.extend(b"\x1c\x06\xed\x02\x12\x03\x4d\x06\x04\x03\x12\x13\x4d\x06\x04\x03") # Object, Object
+    c.extend(b"\x6e\x30\x4b\x0a\x10\x04\x0c\x00") # v0 = Method u
+    # v0 = v0.invoke(null, [arg0, arg1])
+    c.extend(b"\x12\x23\x23\x32\x73\x35") # v2 = new Object[2]
+    c.extend(bytes([0x12, 0x03, 0x4d, arg0_reg, 0x02, 0x03]))
+    c.extend(bytes([0x12, 0x13, 0x4d, arg1_reg, 0x02, 0x03]))
+    c.extend(b"\x12\x03\x6e\x30\xf1\x0a\x30\x02\x0c\x00")
+    c.extend(b"\x1f\x00\xd8\x02") # check-cast v0, Boolean (type@02d8)
+    c.extend(b"\x38\x00\x07\x00") # if-eqz v0, ret_false (+7)
+    c.extend(b"\x6e\x10\x3c\x0a\x00\x00") # Boolean.booleanValue()Z (method@0a3c)
+    c.extend(b"\x0a\x00\x0f\x00")
+    ret_false_pos = len(c)
+    c.extend(b"\x12\x00\x0f\x00")
+    c[j_null + 2 : j_null + 4] = struct.pack("<h", (ret_false_pos - j_null) // 2)
+    if len(c) % 4 != 0:
+        c.extend(b"\x00\x00")
+    c[f_raw + 2 : f_raw + 6] = struct.pack("<i", (len(c) - f_raw) // 2)
+    arr = bytearray(b"\x00\x03\x01\x00" + struct.pack("<I", len(raw)) + raw)
+    while len(arr) % 4 != 0:
+        arr.append(0)
+    c.extend(arr)
+    return c
+
+# Disable the 2 hidden debug-menu callers of VoIPHelper.showCallDebugSettings
+assert dex7[0x54217e : 0x542184] == bytes.fromhex("71 10 4f 78 00 00")
+dex7[0x54217e : 0x542184] = b"\x00" * 6
+assert dex7[0x5e0ede : 0x5e0ee4] == bytes.fromhex("71 10 4f 78 00 00")
+dex7[0x5e0ede : 0x5e0ee4] = b"\x00" * 6
+
+# Repurpose VoIPHelper.showCallDebugSettings (mid=0x784f, mo=0x114214, code=0x3b2390, isz=173) -> S.u(Object, Object)Z
+assert struct.unpack_from("<HHI", dex7, 0x114214) == (6815, 5602, 60383)
+struct.pack_into("<H", dex7, 0x114216, 0x3e36) # (Ljava/lang/Object;Ljava/lang/Object;)Z
+struct.pack_into("<HHHHII", dex7, 0x3b2390, 10, 2, 4, 0, 0, 173)
+code_c7_u = build_dex7_call_S_u(8, 9)
+assert len(code_c7_u) <= 346, len(code_c7_u)
+code_c7_u.extend(b"\x00" * (346 - len(code_c7_u)))
+dex7[0x3b23a0 : 0x3b23a0 + 346] = code_c7_u
+
+# Hook 4a: SharedDocumentCell.setDocument (0x2d41a0..0x2d41ae, 14B)
+assert dex7[0x2d41a0 : 0x2d41ae] == bytes.fromhex("20 56 e2 06 39 06 56 00 39 05 03 00 28 52")
+dex7[0x2d41a0 : 0x2d41ae] = bytes.fromhex("71 20 4f 78 9e 00 0a 06 38 06 03 00 28 66")
+
+# Hook 4b: SharedDocumentCell.onSuccessDownload (0x2d3e0c..0x2d3e42, isz=19 = 38B)
+assert dex7[0x2d3e1c : 0x2d3e24] == bytes.fromhex("54 23 a0 45 15 00 80 3f")
+new_osd = bytearray.fromhex("71 20 4f 78 32 00 0e 00")
+new_osd.extend(b"\x00" * (38 - len(new_osd)))
+dex7[0x2d3e1c : 0x2d3e1c + 38] = new_osd
+
+# Hook 4c: ChatMessageCell.createDocumentLayout (0x260cc4..0x260d04, 64B; keep 0x260d04 = return v12 intact for 0x03c3 if-eqz target!)
+assert dex7[0x260cc4 : 0x260cca] == bytes.fromhex("54 10 43 40 54 12")
+assert dex7[0x260d04 : 0x260d06] == bytes.fromhex("0f 0c")
+new_cdl = bytearray.fromhex("71 20 4f 78 91 00 0f 0c")
+new_cdl.extend(b"\x00" * (64 - len(new_cdl)))
+dex7[0x260cc4 : 0x260d04] = new_cdl
+
+# Hook 4d: ChatMessageCell.getIconForCurrentState (0x261bdc..0x261bec, 16B)
+assert dex7[0x261bdc : 0x261bec] == bytes.fromhex("54 c0 c9 3e 39 00 06 00 54 c0 ca 3e 38 00 19 00")
+dex7[0x261bdc : 0x261bec] = bytes.fromhex("12 00 71 20 4f 78 0c 00 0a 00 38 00 1a 00 00 00")
+print("Applied SVG thumbnail patches (SharedDocumentCell + ChatMessageCell) in classes7.dex")
+
+# Surgical patch 8 (exteraGram 13.2.2): ReactionsEditActivity enhancements + ProfileColor OKLCH palette & photo fade (classes7.dex -> S.u)
+# Hook 8a: ChatReactionsEditActivity.createView tail (0x380f52): updateColors() -> S.u(this, this)
+assert dex7[0x380f52 : 0x380f58] == bytes.fromhex("70 10 0b 63 08 00")
+dex7[0x380f52 : 0x380f58] = bytes.fromhex("71 20 4f 78 88 00")
+# Hook 8b: ProfileActivity.onResume tail (0x572d80): updateItemsUsername() -> S.u(this, this) (preserves v0 for needLayout(v0))
+assert dex7[0x572d80 : 0x572d86] == bytes.fromhex("70 10 23 cb 08 00")
+dex7[0x572d80 : 0x572d86] = bytes.fromhex("71 20 4f 78 88 00")
+# Hook 8c: ProfileActivity$PagerIndicatorView.onDraw (0x552854..0x552860): drawText -> AnimatedTextDrawable via S.u(this, canvas)
+assert dex7[0x552854 : 0x552860] == bytes.fromhex("54 44 d5 8f 6e 54 3c 01 05 21 0e 00")
+dex7[0x552854 : 0x552860] = bytes.fromhex("71 20 4f 78 54 00 0e 00 00 00 00 00")
+print("Applied ReactionsEditActivity + ProfileColor + AnimatedPhotoCounter hooks in classes7.dex")
+
 dex7[12:32] = hashlib.sha1(dex7[32:]).digest()
 dex7[8:12] = struct.pack("<I", zlib.adler32(dex7[12:]) & 0xFFFFFFFF)
 
@@ -638,6 +1514,39 @@ dex3[0x551234 : 0x551234 + 16] = bytes.fromhex('13 02 ff 7f 12 03 12 04 71 5c 42
 assert dex3[0x551276 : 0x551276 + 2] == bytes.fromhex('12 2a')
 dex3[0x551276 : 0x551276 + 2] = bytes.fromhex('12 0a') # cacheType: 2 -> 0
 print("Applied SecretMediaViewer full-resolution disappearing photo fix in classes3.dex")
+
+# PhotoViewer video quality badge hook: replace windowView.setClipChildren(false) (restored in NfGramVideoQuality.attachIfOpen)
+assert dex3[0x51a3d0 : 0x51a3d0 + 6] == bytes.fromhex('6e 20 f2 0d 36 00')
+dex3[0x51a3d0 : 0x51a3d0 + 6] = bytes.fromhex('71 00 2b 95 00 00') # invoke-static {}, yyy7.o()
+print("Applied PhotoViewer video quality badge hook in classes3.dex")
+
+# Surgical patch 1 (exteraGram 13.2.2): allow opening SVG/previewable documents in PhotoViewer even outside MEDIA_FILE
+orig_pv_svg = bytes.fromhex(
+    "52 05 8c 72 12 18 33 85 9e 00 6e 10 f0 90 0a 00 0a 05 38 05 8a 00 "
+    "6e 10 12 91 0a 00 0c 05 6e 20 f0 8f 81 00 "
+    "54 06 63 71 38 06 07 00 54 07 26 71 33 71 03 00 28 02 12 06"
+)
+assert dex3[0x539ad4 : 0x539ad4 + 56] == orig_pv_svg
+new_pv_svg = bytes.fromhex(
+    "12 18 "                   # 05f0: const/4 v8, 1
+    "6e 10 f0 90 0a 00 "       # 05f1: invoke-virtual {v10}, canPreviewDocument()Z
+    "0a 05 "                   # 05f4: move-result v5
+    "39 05 08 00 "             # 05f5: if-nez v5, 05fd
+    "52 05 8c 72 "             # 05f7: iget v5, v0, sharedMediaType
+    "32 85 8a 00 "             # 05f9: if-eq v5, v8, 0683
+    "29 00 96 00 "             # 05fb: goto/16 0691
+    "6e 10 12 91 0a 00 "       # 05fd: invoke-virtual {v10}, getDocument()Document
+    "0c 05 "                   # 0600: move-result-object v5
+    "6e 20 f0 8f 81 00 "       # 0601: invoke-virtual {v1, v8}, setNeedsQualityThumb(Z)V
+    "54 06 63 71 "             # 0604: iget-object v6, v0, currentThumb
+    "54 07 26 71 "             # 0606: iget-object v7, v0, centerImage
+    "33 71 03 00 "             # 0608: if-ne v1, v7, 060b
+    "28 02 "                   # 060a: goto 060c
+    "12 06"                    # 060b: const/4 v6, 0
+)
+assert len(new_pv_svg) == 56
+dex3[0x539ad4 : 0x539ad4 + 56] = new_pv_svg
+print("Applied PhotoViewer SVG chat-open patch in classes3.dex")
 
 dex3[12:32] = hashlib.sha1(dex3[32:]).digest()
 dex3[8:12] = struct.pack("<I", zlib.adler32(dex3[12:]) & 0xFFFFFFFF)
@@ -667,18 +1576,87 @@ assert dex6[0x203670 : 0x203670 + 2] == bytes.fromhex('71 00')
 dex6[0x203670 : 0x203670 + 2] = bytes.fromhex('0e 00') # QueueFile.resolve2 -> return-void
 print("Applied CleanUpTask & QueueFile fake OutOfMemoryError bomb suppression in classes6.dex")
 
-# Media Upload Speed Optimization: bump minUploadChunkSize (128->256 KB) & maxUploadingKBytes (2048->4096 KB)
+# Download Request Pacer Optimization: cut initial chunk ramp-up delay from 50.0 ms to 3.0 ms
+assert dex6[0x1cf9fe : 0x1cfa02] == bytes.fromhex('19 00 49 40')
+dex6[0x1cf9fe : 0x1cfa02] = bytes.fromhex('19 00 08 40') # intervalMs = 3.0 (was 50.0)
+print("Applied DownloadRequestPacer patch (50 ms -> 3 ms initial interval) in classes6.dex")
+
+# Media Upload Speed Optimization: 256 KB min chunk with balanced 2048 KB window (8 reqs across 4 upload conns)
 assert dex6[0x1d550c : 0x1d5510] == bytes.fromhex('16 0d 80 00')
 dex6[0x1d550c : 0x1d5510] = bytes.fromhex('16 0d 00 01') # minUploadChunkSize = 256 KB
-assert dex6[0x1d5560 : 0x1d5564] == bytes.fromhex('13 00 00 08')
-dex6[0x1d5560 : 0x1d5564] = bytes.fromhex('13 00 00 10') # maxUploadingKBytes = 4096 KB
-print("Applied FileUploadOperation media upload speed patch (256 KB min chunk, 4096 KB window) in classes6.dex")
+assert dex6[0x1d5560 : 0x1d5564] == bytes.fromhex('13 00 00 08') # keep maxUploadingKBytes = 2048 KB (avoid VPN/HoL stalls)
+print("Applied FileUploadOperation media upload speed patch (256 KB min chunk, 2048 KB window) in classes6.dex")
+
+# Surgical patch 9 (exteraGram 13.2.2): QuickAttachMenu & QuickStickersMenu on attachButton/emojiButton long-press (classes6.dex -> S.u)
+def build_dex6_call_S_u(arg0_reg, arg1_reg):
+    cls_bytes = b"com.red.nfgram.chat.S"
+    mth_bytes = b"u"
+    c = bytearray()
+    c.extend(struct.pack("<HH", 0x0013, len(cls_bytes)))
+    c.extend(b"\x23\x00\x72\x39") # new-array v0, [B (type@3972)
+    f1 = len(c)
+    c.extend(b"\x26\x00\x00\x00\x00\x00")
+    c.extend(struct.pack("<HH", 0x0113, len(mth_bytes)))
+    c.extend(b"\x23\x11\x72\x39") # new-array v1, [B
+    f2 = len(c)
+    c.extend(b"\x26\x01\x00\x00\x00\x00")
+    c.extend(b"\x22\x02\x61\x04") # new-instance v2, String (type@0461)
+    c.extend(b"\x70\x20\x2e\x0f\x02\x00") # String.<init>([B)V (method@0f2e)
+    c.extend(b"\x71\x10\xc3\x0e\x02\x00") # Class.forName(v2) -> v0 (method@0ec3)
+    c.extend(b"\x0c\x00")
+    c.extend(b"\x22\x02\x61\x04") # v2 = "u"
+    c.extend(b"\x70\x20\x2e\x0f\x12\x00")
+    c.extend(b"\x12\x21") # const/4 v1, 2
+    c.extend(b"\x23\x13\xaa\x39") # new-array v3, 2, [Class (type@39aa)
+    c.extend(b"\x1c\x04\x5a\x04") # const-class v4, Object (type@045a)
+    c.extend(b"\x12\x01\x4d\x04\x03\x01")
+    c.extend(b"\x12\x11\x4d\x04\x03\x01")
+    c.extend(b"\x6e\x30\xc7\x0e\x20\x03") # Class.getDeclaredMethod("u", [Object, Object]) (method@0ec7)
+    c.extend(b"\x0c\x00")
+    c.extend(b"\x12\x21")
+    c.extend(b"\x23\x12\xac\x39") # new-array v2, 2, [Object (type@39ac)
+    c.extend(bytes([0x12, 0x01, 0x4d, arg0_reg, 0x02, 0x01]))
+    c.extend(bytes([0x12, 0x11, 0x4d, arg1_reg, 0x02, 0x01]))
+    c.extend(b"\x12\x01")
+    c.extend(b"\x6e\x30\xa3\x0f\x10\x02") # Method.invoke(null, v2) (method@0fa3)
+    c.extend(b"\x0c\x00")
+    c.extend(b"\x1f\x00\x3f\x04") # check-cast v0, Boolean (type@043f)
+    c.extend(b"\x38\x00\x07\x00") # if-eqz v0, +7 (return false)
+    c.extend(b"\x6e\x10\xaa\x0e\x00\x00") # Boolean.booleanValue()Z (method@0eaa)
+    c.extend(b"\x0a\x00\x0f\x00")
+    c.extend(b"\x12\x00\x0f\x00")
+    if len(c) % 4 != 0:
+        c.extend(b"\x00\x00")
+    for fpos, raw in ((f1, cls_bytes), (f2, mth_bytes)):
+        c[fpos + 2 : fpos + 6] = struct.pack("<i", (len(c) - fpos) // 2)
+        arr = bytearray(b"\x00\x03\x01\x00" + struct.pack("<I", len(raw)) + raw)
+        while len(arr) % 4 != 0:
+            arr.append(0)
+        c.extend(arr)
+    return c
+
+# Repurpose 0-caller TelegramQRCodeWriter.drawSideQuads (mid=0x3470, mo=0xf6404, code=0x22bed8, isz=131) -> S.u(Object, Object)Z
+assert struct.unpack_from("<HHI", dex6, 0xf6404) == (3487, 6646, 42177)
+assert struct.unpack_from("<HHHHII", dex6, 0x22bed8)[:4] == (22, 11, 5, 0)
+assert struct.unpack_from("<I", dex6, 0x22bee4)[0] == 131
+struct.pack_into("<H", dex6, 0xf6406, 0x3bd5) # (Ljava/lang/Object;Ljava/lang/Object;)Z
+struct.pack_into("<HHHHII", dex6, 0x22bed8, 9, 2, 3, 0, 0, 131)
+code_c6_u = build_dex6_call_S_u(7, 8)
+assert len(code_c6_u) <= 262, len(code_c6_u)
+code_c6_u.extend(b"\x00" * (262 - len(code_c6_u)))
+dex6[0x22bee8 : 0x22bee8 + 262] = code_c6_u
+
+# Hook ChatActivityEnterView.setDialogId (0x3b6356): checkChannelRights() -> S.u(this, this)
+assert struct.unpack_from("<HHHHII", dex6, 0x3b60c0)[:4] == (16, 4, 3, 0)
+assert dex6[0x3b6356 : 0x3b635c] == bytes.fromhex("6e 10 bd 84 0c 00")
+dex6[0x3b6356 : 0x3b635c] = bytes.fromhex("71 20 70 34 cc 00")
+print("Applied QuickAttachMenu / QuickStickersMenu hook in classes6.dex")
 
 dex6[12:32] = hashlib.sha1(dex6[32:]).digest()
 dex6[8:12] = struct.pack("<I", zlib.adler32(dex6[12:]) & 0xFFFFFFFF)
 
 # Verify patched DEX files
-for name, dex_data in [("classes.dex", dex1), ("classes3.dex", dex3), ("classes4.dex", dex4), ("classes6.dex", dex6), ("classes7.dex", dex7)]:
+for name, dex_data in [("classes.dex", dex1_uni), ("classes_arm64.dex", dex1_arm64), ("classes3.dex", dex3), ("classes4.dex", dex4), ("classes6.dex", dex6), ("classes7.dex", dex7)]:
     tmp_path = f"tmp_{name}"
     with open(tmp_path, "wb") as f: f.write(dex_data)
     res = subprocess.run([DEXDUMP, "-c", tmp_path], capture_output=True, text=True)
@@ -882,6 +1860,61 @@ with zipfile.ZipFile(VANILLA_APK, "r") as zin:
         new_text = base_text.replace("</resources>", insert_line)
         xml_replacements[xml_path] = new_text.encode("utf-8")
 
+def _patch_pysdk_zip_for_1311(raw_zip_bytes, base_plugin_py_bytes):
+    src_buf = io.BytesIO(raw_zip_bytes)
+    dst_buf = io.BytesIO()
+    with zipfile.ZipFile(src_buf, "r") as zin_s, zipfile.ZipFile(dst_buf, "w", compression=zipfile.ZIP_DEFLATED) as zout_s:
+        for info in zin_s.infolist():
+            if info.filename == "base_plugin.pyc":
+                continue
+            zout_s.writestr(info, zin_s.read(info.filename))
+        zout_s.writestr("base_plugin.py", base_plugin_py_bytes, compress_type=zipfile.ZIP_DEFLATED)
+    return dst_buf.getvalue()
+
+pysdk_overrides = {}
+if os.path.exists(EXTERA_1322_APK):
+    bp_src_path = r"c:\Users\styuk\Desktop\exteraGram 13.2.2\exteraGram-main\plugins-pysdk\src\base_plugin.py"
+    bp_patched_bytes = None
+    if os.path.exists(bp_src_path):
+        with open(bp_src_path, "r", encoding="utf-8") as f_bp:
+            bp_txt = f_bp.read()
+        old_menu_block = """            new_item_id = PluginsController.getInstance().addMenuItem(self.id, {
+                PluginsConstants.MenuItemProperties.MENU_TYPE: menu_item_data.menu_type.value,
+                PluginsConstants.MenuItemProperties.TEXT: menu_item_data.text,
+                PluginsConstants.MenuItemProperties.ON_CLICK: menu_item_data.on_click,
+                PluginsConstants.MenuItemProperties.ITEM_ID: menu_item_data.item_id,
+                PluginsConstants.MenuItemProperties.ICON: menu_item_data.icon,
+                PluginsConstants.MenuItemProperties.SUBTEXT: menu_item_data.subtext,
+                PluginsConstants.MenuItemProperties.CONDITION: menu_item_data.condition,
+                PluginsConstants.MenuItemProperties.PRIORITY: menu_item_data.priority,
+                PluginsConstants.MenuItemProperties.ON_LONG_CLICK: menu_item_data.on_long_click,
+            })"""
+        new_menu_block = """            menu_props = {
+                PluginsConstants.MenuItemProperties.MENU_TYPE: menu_item_data.menu_type.value,
+                PluginsConstants.MenuItemProperties.TEXT: menu_item_data.text,
+                PluginsConstants.MenuItemProperties.ON_CLICK: menu_item_data.on_click,
+                PluginsConstants.MenuItemProperties.ITEM_ID: menu_item_data.item_id,
+                PluginsConstants.MenuItemProperties.ICON: menu_item_data.icon,
+                PluginsConstants.MenuItemProperties.SUBTEXT: menu_item_data.subtext,
+                PluginsConstants.MenuItemProperties.CONDITION: menu_item_data.condition,
+                PluginsConstants.MenuItemProperties.PRIORITY: menu_item_data.priority,
+            }
+            if hasattr(PluginsConstants.MenuItemProperties, "ON_LONG_CLICK"):
+                menu_props[PluginsConstants.MenuItemProperties.ON_LONG_CLICK] = menu_item_data.on_long_click
+            new_item_id = PluginsController.getInstance().addMenuItem(self.id, menu_props)"""
+        assert old_menu_block in bp_txt, "base_plugin.py ON_LONG_CLICK block not found"
+        bp_patched_bytes = bp_txt.replace(old_menu_block, new_menu_block, 1).encode("utf-8")
+
+    with zipfile.ZipFile(EXTERA_1322_APK, "r") as z_ex:
+        for sdk_entry in ("assets/plugins_pysdk/sdk-arm64-v8a.zip", "assets/plugins_pysdk/sdk-armeabi-v7a.zip", "assets/plugins_pysdk/v.txt"):
+            if sdk_entry in z_ex.namelist():
+                raw_entry = z_ex.read(sdk_entry)
+                if bp_patched_bytes is not None and sdk_entry.endswith(".zip"):
+                    raw_entry = _patch_pysdk_zip_for_1311(raw_entry, bp_patched_bytes)
+                pysdk_overrides[sdk_entry] = raw_entry
+    if pysdk_overrides:
+        print(f"Loaded plugins_pysdk overrides from 13.2.2 ({pysdk_overrides.get('assets/plugins_pysdk/v.txt', b'?').decode('utf-8', 'replace').strip()}, base_plugin.py patched for 13.1.1)")
+
 print("=== STEP 6: Repack APK (Universal & arm64) ===")
 unaligned_universal = os.path.join(BASE_DIR, "Tools", "nfgram_unaligned_universal.apk")
 unaligned_arm64 = os.path.join(BASE_DIR, "Tools", "nfgram_unaligned_arm64.apk")
@@ -906,8 +1939,8 @@ with zipfile.ZipFile(VANILLA_APK, "r") as zin, \
         is_v7a = "armeabi-v7a" in item.filename
 
         if item.filename == "classes.dex":
-            write_to(z_uni, item, dex1)
-            write_to(z_arm, item, dex1)
+            write_to(z_uni, item, dex1_uni)
+            write_to(z_arm, item, dex1_arm64)
         elif item.filename == "classes3.dex":
             write_to(z_uni, item, dex3)
             write_to(z_arm, item, dex3)
@@ -932,6 +1965,10 @@ with zipfile.ZipFile(VANILLA_APK, "r") as zin, \
         elif item.filename in xml_replacements:
             write_to(z_uni, item, xml_replacements[item.filename])
             write_to(z_arm, item, xml_replacements[item.filename])
+        elif item.filename in pysdk_overrides:
+            write_to(z_uni, item, pysdk_overrides[item.filename])
+            if not is_v7a:
+                write_to(z_arm, item, pysdk_overrides[item.filename])
         elif item.filename == "lib/arm64-v8a/libtmessages.49.so":
             so_data = bytearray(zin.read(item.filename))
             assert so_data[0x62f3ec : 0x62f3ec + 4] == bytes.fromhex("ff c3 01 d1")
@@ -972,6 +2009,24 @@ with zipfile.ZipFile(VANILLA_APK, "r") as zin, \
         z_arm.writestr("lib/arm64-v8a/libnfgram_rust.so", rust_so_bytes, compress_type=zipfile.ZIP_STORED)
         print(f"Injected lib/arm64-v8a/libnfgram_rust.so ({len(rust_so_bytes)} bytes) into APKs")
 
+    # Inject standalone libnfgram_hook.so (exteraHook 1.0.0 + lsplant 6.4-extera.8 from exteraGram 13.2.2)
+    hook_so_path = os.path.join(BASE_DIR, "TMessagesProj", "libs", "arm64-v8a", "libnfgram_hook.so")
+    if os.path.exists(hook_so_path):
+        with open(hook_so_path, "rb") as f_hk:
+            hook_so_bytes = f_hk.read()
+        z_uni.writestr("lib/arm64-v8a/libnfgram_hook.so", hook_so_bytes, compress_type=zipfile.ZIP_STORED)
+        z_arm.writestr("lib/arm64-v8a/libnfgram_hook.so", hook_so_bytes, compress_type=zipfile.ZIP_STORED)
+        print(f"Injected lib/arm64-v8a/libnfgram_hook.so ({len(hook_so_bytes)} bytes) into APKs")
+
+    # Inject Santa hat PNG asset
+    santa_hat_path = os.path.join(BASE_DIR, "TMessagesProj", "src", "main", "assets", "nfgram_santa_hat.png")
+    if os.path.exists(santa_hat_path):
+        with open(santa_hat_path, "rb") as f_hat:
+            hat_bytes = f_hat.read()
+        z_uni.writestr("assets/nfgram_santa_hat.png", hat_bytes, compress_type=zipfile.ZIP_STORED)
+        z_arm.writestr("assets/nfgram_santa_hat.png", hat_bytes, compress_type=zipfile.ZIP_STORED)
+        print(f"Injected assets/nfgram_santa_hat.png ({len(hat_bytes)} bytes) into APKs")
+
 print(f"Created unaligned universal: {os.path.getsize(unaligned_universal) / 1024 / 1024:.1f} MB")
 print(f"Created unaligned arm64: {os.path.getsize(unaligned_arm64) / 1024 / 1024:.1f} MB")
 
@@ -983,11 +2038,12 @@ telegram_aligned = os.path.join(BASE_DIR, "Tools", "nfgram_telegram_aligned.apk"
 for p in [aligned_universal, aligned_arm64, telegram_aligned]:
     if os.path.exists(p): os.remove(p)
 
-res = subprocess.run([ZIPALIGN, "-p", "-f", "4", unaligned_universal, aligned_universal], capture_output=True, text=True)
+zipalign_flags = ["-P", "16", "-f", "4"] if ZIPALIGN_16K else ["-p", "-f", "4"]
+res = subprocess.run([ZIPALIGN] + zipalign_flags + [unaligned_universal, aligned_universal], capture_output=True, text=True)
 if res.returncode != 0: raise RuntimeError(f"Zipalign universal error: {res.stderr}")
-res = subprocess.run([ZIPALIGN, "-p", "-f", "4", unaligned_arm64, aligned_arm64], capture_output=True, text=True)
+res = subprocess.run([ZIPALIGN] + zipalign_flags + [unaligned_arm64, aligned_arm64], capture_output=True, text=True)
 if res.returncode != 0: raise RuntimeError(f"Zipalign arm64 error: {res.stderr}")
-res = subprocess.run([ZIPALIGN, "-p", "-f", "4", unaligned_universal, telegram_aligned], capture_output=True, text=True)
+res = subprocess.run([ZIPALIGN] + zipalign_flags + [unaligned_universal, telegram_aligned], capture_output=True, text=True)
 if res.returncode != 0: raise RuntimeError(f"Zipalign telegram error: {res.stderr}")
 
 print(f"Zipalign succeeded: universal ({os.path.getsize(aligned_universal) / 1024 / 1024:.1f} MB), arm64 ({os.path.getsize(aligned_arm64) / 1024 / 1024:.1f} MB)")

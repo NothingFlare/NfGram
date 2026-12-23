@@ -58,6 +58,9 @@ public class M implements Runnable {
             return;
         }
 
+        // Ensure inlineTimeZones defaults to enabled once & warms InlineZonePlaces
+        NfGramProfileEnhance.ensureTimeZonesDefault();
+
         // 1. Purge ImageLoader memory caches (avatars, media, lottie, wallpapers)
         try {
             Class<?> ilClass = Class.forName("org.telegram.messenger.ImageLoader");
